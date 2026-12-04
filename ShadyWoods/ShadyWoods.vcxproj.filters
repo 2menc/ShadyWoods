@@ -188,6 +188,9 @@
     <ClCompile Include="src\input\PlayerController.cpp">
       <Filter>Source Files\input</Filter>
     </ClCompile>
+    <ClCompile Include="src\input\FreeCameraController.cpp">
+      <Filter>Source Files\input</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Dependencies\Resources" />
@@ -659,6 +662,9 @@
       <Filter>Header Files\world</Filter>
     </ClInclude>
     <ClInclude Include="include\input\PlayerController.h">
+      <Filter>Header Files\input</Filter>
+    </ClInclude>
+    <ClInclude Include="include\input\FreeCameraController.h">
       <Filter>Header Files\input</Filter>
     </ClInclude>
   </ItemGroup>

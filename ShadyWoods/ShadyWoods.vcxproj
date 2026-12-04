@@ -124,6 +124,7 @@
     <ClInclude Include="include\world\ForestGenerator.h" />
     <ClInclude Include="include\world\World.h" />
     <ClInclude Include="include\input\PlayerController.h" />
+    <ClInclude Include="include\input\FreeCameraController.h" />
   </ItemGroup>
   <ItemGroup>
   </ItemGroup>
@@ -173,6 +174,7 @@
     <ClCompile Include="src\world\ForestGenerator.cpp" />
     <ClCompile Include="src\world\World.cpp" />
     <ClCompile Include="src\input\PlayerController.cpp" />
+    <ClCompile Include="src\input\FreeCameraController.cpp" />
   </ItemGroup>
   <ItemGroup Label="BundledDependencies">
     <None Include="dependencies_GL_GLFW\ImGui\imconfig.h" />
