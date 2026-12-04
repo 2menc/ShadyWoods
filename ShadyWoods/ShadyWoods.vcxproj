@@ -122,6 +122,7 @@
     <ClInclude Include="include\world\Shed.h" />
     <ClInclude Include="include\world\Player.h" />
     <ClInclude Include="include\world\ForestGenerator.h" />
+    <ClInclude Include="include\world\World.h" />
   </ItemGroup>
   <ItemGroup>
   </ItemGroup>
@@ -169,6 +170,7 @@
     <ClCompile Include="src\world\Shed.cpp" />
     <ClCompile Include="src\world\Player.cpp" />
     <ClCompile Include="src\world\ForestGenerator.cpp" />
+    <ClCompile Include="src\world\World.cpp" />
   </ItemGroup>
   <ItemGroup Label="BundledDependencies">
     <None Include="dependencies_GL_GLFW\ImGui\imconfig.h" />

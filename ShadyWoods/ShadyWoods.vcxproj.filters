@@ -182,6 +182,9 @@
     <ClCompile Include="src\world\ForestGenerator.cpp">
       <Filter>Source Files\world</Filter>
     </ClCompile>
+    <ClCompile Include="src\world\World.cpp">
+      <Filter>Source Files\world</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Dependencies\Resources" />
@@ -647,6 +650,9 @@
       <Filter>Header Files\world</Filter>
     </ClInclude>
     <ClInclude Include="include\world\ForestGenerator.h">
+      <Filter>Header Files\world</Filter>
+    </ClInclude>
+    <ClInclude Include="include\world\World.h">
       <Filter>Header Files\world</Filter>
     </ClInclude>
   </ItemGroup>
