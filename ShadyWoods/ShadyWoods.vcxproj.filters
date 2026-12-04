@@ -598,5 +598,8 @@
     <ClInclude Include="include\world\Entity.h">
       <Filter>Header Files\world</Filter>
     </ClInclude>
+    <ClInclude Include="include\physics\BoxCollidable.h">
+      <Filter>Header Files\physics</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

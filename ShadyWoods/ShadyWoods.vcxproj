@@ -113,6 +113,7 @@
     <ClInclude Include="include\physics\PhysicsWorld.h" />
     <ClInclude Include="include\mesh\GeometryLibrary.h" />
     <ClInclude Include="include\world\Entity.h" />
+    <ClInclude Include="include\physics\BoxCollidable.h" />
   </ItemGroup>
   <ItemGroup>
   </ItemGroup>
