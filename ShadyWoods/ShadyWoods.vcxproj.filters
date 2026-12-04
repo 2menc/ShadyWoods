@@ -176,6 +176,9 @@
     <ClCompile Include="src\world\Shed.cpp">
       <Filter>Source Files\world</Filter>
     </ClCompile>
+    <ClCompile Include="src\world\Player.cpp">
+      <Filter>Source Files\world</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Dependencies\Resources" />
@@ -635,6 +638,9 @@
       <Filter>Header Files\world</Filter>
     </ClInclude>
     <ClInclude Include="include\world\Shed.h">
+      <Filter>Header Files\world</Filter>
+    </ClInclude>
+    <ClInclude Include="include\world\Player.h">
       <Filter>Header Files\world</Filter>
     </ClInclude>
   </ItemGroup>
