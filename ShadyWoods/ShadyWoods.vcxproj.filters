@@ -42,6 +42,12 @@
     <Filter Include="Source Files\ui">
       <UniqueIdentifier>{4e705b4b-373e-4d54-86df-9fb24d6762ae}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\procedural">
+      <UniqueIdentifier>{e5f35d92-b5b1-4604-a2bf-e6db41808be9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\procedural">
+      <UniqueIdentifier>{2b5b7dc8-2a18-4855-914a-cf9cd466f93d}</UniqueIdentifier>
+    </Filter>
     <Filter Include="shaders">
       <UniqueIdentifier>{ffc1c9c5-1339-4e07-905e-d71a0719ba81}</UniqueIdentifier>
     </Filter>
@@ -121,6 +127,9 @@
     </ClCompile>
     <ClCompile Include="src\mesh\Geometry.cpp">
       <Filter>Source Files\mesh</Filter>
+    </ClCompile>
+    <ClCompile Include="src\procedural\PerlinNoise.cpp">
+      <Filter>Source Files\procedural</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -534,6 +543,9 @@
     </ClInclude>
     <ClInclude Include="include\mesh\Geometry.h">
       <Filter>Header Files\mesh</Filter>
+    </ClInclude>
+    <ClInclude Include="include\procedural\PerlinNoise.h">
+      <Filter>Header Files\procedural</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

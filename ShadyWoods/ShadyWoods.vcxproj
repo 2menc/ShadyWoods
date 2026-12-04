@@ -104,6 +104,7 @@
     <ClInclude Include="include\rendering\Texture2D.h" />
     <ClInclude Include="include\rendering\TextureLibrary.h" />
     <ClInclude Include="include\ui\ViewportManager.h" />
+    <ClInclude Include="include\procedural\PerlinNoise.h" />
   </ItemGroup>
   <ItemGroup>
   </ItemGroup>
@@ -135,6 +136,7 @@
     <ClCompile Include="src\rendering\Texture2D.cpp" />
     <ClCompile Include="src\rendering\TextureLibrary.cpp" />
     <ClCompile Include="src\ui\ViewportManager.cpp" />
+    <ClCompile Include="src\procedural\PerlinNoise.cpp" />
   </ItemGroup>
   <ItemGroup Label="BundledDependencies">
     <None Include="dependencies_GL_GLFW\ImGui\imconfig.h" />
