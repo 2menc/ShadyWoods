@@ -7,6 +7,11 @@ std::size_t Scene::addGeometry(const MeshData& data) {
     geometries_.push_back(std::make_unique<Geometry>(data));
     return geometries_.size() - 1;
 }
+void Scene::replaceGeometry(std::size_t index, const MeshData& data) {
+    // TODO: check the index and replace geometries_[index] with a new Geometry
+    //       built from 'data' (the old VAO/VBOs are released by its destructor).
+    (void)index; (void)data;
+}
 std::size_t Scene::addObject(const std::string& name, const glm::mat4& normalization) {
     Object object;
     object.name = name;

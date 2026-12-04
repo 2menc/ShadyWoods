@@ -104,6 +104,30 @@
     <ClInclude Include="include\rendering\Texture2D.h" />
     <ClInclude Include="include\rendering\TextureLibrary.h" />
     <ClInclude Include="include\ui\ViewportManager.h" />
+    <ClInclude Include="include\procedural\PerlinNoise.h" />
+    <ClInclude Include="include\world\Terrain.h" />
+    <ClInclude Include="include\physics\Colliders.h" />
+    <ClInclude Include="include\physics\CollisionWorld.h" />
+    <ClInclude Include="include\physics\Collidable.h" />
+    <ClInclude Include="include\physics\PhysicsBody.h" />
+    <ClInclude Include="include\physics\PhysicsWorld.h" />
+    <ClInclude Include="include\mesh\GeometryLibrary.h" />
+    <ClInclude Include="include\world\Entity.h" />
+    <ClInclude Include="include\physics\BoxCollidable.h" />
+    <ClInclude Include="include\world\StaticProp.h" />
+    <ClInclude Include="include\world\Tree.h" />
+    <ClInclude Include="include\world\Wall.h" />
+    <ClInclude Include="include\world\Fence.h" />
+    <ClInclude Include="include\world\Table.h" />
+    <ClInclude Include="include\world\Shed.h" />
+    <ClInclude Include="include\world\Player.h" />
+    <ClInclude Include="include\world\ForestGenerator.h" />
+    <ClInclude Include="include\world\World.h" />
+    <ClInclude Include="include\input\PlayerController.h" />
+    <ClInclude Include="include\input\FreeCameraController.h" />
+    <ClInclude Include="include\rendering\Light.h" />
+    <ClInclude Include="include\rendering\LightingSystem.h" />
+    <ClInclude Include="include\core\Application.h" />
   </ItemGroup>
   <ItemGroup>
   </ItemGroup>
@@ -135,6 +159,27 @@
     <ClCompile Include="src\rendering\Texture2D.cpp" />
     <ClCompile Include="src\rendering\TextureLibrary.cpp" />
     <ClCompile Include="src\ui\ViewportManager.cpp" />
+    <ClCompile Include="src\procedural\PerlinNoise.cpp" />
+    <ClCompile Include="src\world\Terrain.cpp" />
+    <ClCompile Include="src\physics\Colliders.cpp" />
+    <ClCompile Include="src\physics\CollisionWorld.cpp" />
+    <ClCompile Include="src\physics\PhysicsBody.cpp" />
+    <ClCompile Include="src\physics\PhysicsWorld.cpp" />
+    <ClCompile Include="src\mesh\GeometryLibrary.cpp" />
+    <ClCompile Include="src\world\Entity.cpp" />
+    <ClCompile Include="src\world\StaticProp.cpp" />
+    <ClCompile Include="src\world\Tree.cpp" />
+    <ClCompile Include="src\world\Wall.cpp" />
+    <ClCompile Include="src\world\Fence.cpp" />
+    <ClCompile Include="src\world\Table.cpp" />
+    <ClCompile Include="src\world\Shed.cpp" />
+    <ClCompile Include="src\world\Player.cpp" />
+    <ClCompile Include="src\world\ForestGenerator.cpp" />
+    <ClCompile Include="src\world\World.cpp" />
+    <ClCompile Include="src\input\PlayerController.cpp" />
+    <ClCompile Include="src\input\FreeCameraController.cpp" />
+    <ClCompile Include="src\rendering\LightingSystem.cpp" />
+    <ClCompile Include="src\core\Application.cpp" />
   </ItemGroup>
   <ItemGroup Label="BundledDependencies">
     <None Include="dependencies_GL_GLFW\ImGui\imconfig.h" />
