@@ -108,6 +108,7 @@
     <ClInclude Include="include\world\Terrain.h" />
     <ClInclude Include="include\physics\Colliders.h" />
     <ClInclude Include="include\physics\CollisionWorld.h" />
+    <ClInclude Include="include\physics\Collidable.h" />
   </ItemGroup>
   <ItemGroup>
   </ItemGroup>

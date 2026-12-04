@@ -571,5 +571,8 @@
     <ClInclude Include="include\physics\CollisionWorld.h">
       <Filter>Header Files\physics</Filter>
     </ClInclude>
+    <ClInclude Include="include\physics\Collidable.h">
+      <Filter>Header Files\physics</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
