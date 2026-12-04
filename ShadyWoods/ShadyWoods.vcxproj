@@ -119,6 +119,7 @@
     <ClInclude Include="include\world\Wall.h" />
     <ClInclude Include="include\world\Fence.h" />
     <ClInclude Include="include\world\Table.h" />
+    <ClInclude Include="include\world\Shed.h" />
   </ItemGroup>
   <ItemGroup>
   </ItemGroup>
@@ -163,6 +164,7 @@
     <ClCompile Include="src\world\Wall.cpp" />
     <ClCompile Include="src\world\Fence.cpp" />
     <ClCompile Include="src\world\Table.cpp" />
+    <ClCompile Include="src\world\Shed.cpp" />
   </ItemGroup>
   <ItemGroup Label="BundledDependencies">
     <None Include="dependencies_GL_GLFW\ImGui\imconfig.h" />
