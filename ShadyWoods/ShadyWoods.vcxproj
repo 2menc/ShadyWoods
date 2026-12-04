@@ -115,6 +115,7 @@
     <ClInclude Include="include\world\Entity.h" />
     <ClInclude Include="include\physics\BoxCollidable.h" />
     <ClInclude Include="include\world\StaticProp.h" />
+    <ClInclude Include="include\world\Tree.h" />
   </ItemGroup>
   <ItemGroup>
   </ItemGroup>
@@ -155,6 +156,7 @@
     <ClCompile Include="src\mesh\GeometryLibrary.cpp" />
     <ClCompile Include="src\world\Entity.cpp" />
     <ClCompile Include="src\world\StaticProp.cpp" />
+    <ClCompile Include="src\world\Tree.cpp" />
   </ItemGroup>
   <ItemGroup Label="BundledDependencies">
     <None Include="dependencies_GL_GLFW\ImGui\imconfig.h" />
