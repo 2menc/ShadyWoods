@@ -107,6 +107,7 @@
     <ClInclude Include="include\procedural\PerlinNoise.h" />
     <ClInclude Include="include\world\Terrain.h" />
     <ClInclude Include="include\physics\Colliders.h" />
+    <ClInclude Include="include\physics\CollisionWorld.h" />
   </ItemGroup>
   <ItemGroup>
   </ItemGroup>
@@ -141,6 +142,7 @@
     <ClCompile Include="src\procedural\PerlinNoise.cpp" />
     <ClCompile Include="src\world\Terrain.cpp" />
     <ClCompile Include="src\physics\Colliders.cpp" />
+    <ClCompile Include="src\physics\CollisionWorld.cpp" />
   </ItemGroup>
   <ItemGroup Label="BundledDependencies">
     <None Include="dependencies_GL_GLFW\ImGui\imconfig.h" />
