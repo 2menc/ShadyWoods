@@ -112,6 +112,7 @@
     <ClInclude Include="include\physics\PhysicsBody.h" />
     <ClInclude Include="include\physics\PhysicsWorld.h" />
     <ClInclude Include="include\mesh\GeometryLibrary.h" />
+    <ClInclude Include="include\world\Entity.h" />
   </ItemGroup>
   <ItemGroup>
   </ItemGroup>
@@ -150,6 +151,7 @@
     <ClCompile Include="src\physics\PhysicsBody.cpp" />
     <ClCompile Include="src\physics\PhysicsWorld.cpp" />
     <ClCompile Include="src\mesh\GeometryLibrary.cpp" />
+    <ClCompile Include="src\world\Entity.cpp" />
   </ItemGroup>
   <ItemGroup Label="BundledDependencies">
     <None Include="dependencies_GL_GLFW\ImGui\imconfig.h" />

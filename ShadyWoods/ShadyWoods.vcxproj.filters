@@ -155,6 +155,9 @@
     <ClCompile Include="src\mesh\GeometryLibrary.cpp">
       <Filter>Source Files\mesh</Filter>
     </ClCompile>
+    <ClCompile Include="src\world\Entity.cpp">
+      <Filter>Source Files\world</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Dependencies\Resources" />
@@ -591,6 +594,9 @@
     </ClInclude>
     <ClInclude Include="include\mesh\GeometryLibrary.h">
       <Filter>Header Files\mesh</Filter>
+    </ClInclude>
+    <ClInclude Include="include\world\Entity.h">
+      <Filter>Header Files\world</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
