@@ -75,6 +75,9 @@ struct Object : Transform {
 class Scene {
 public:
     std::size_t addGeometry(const MeshData& data);
+    // Replaces the GPU mesh at 'index' keeping the same index, so every
+    // Instance that uses it shows the new shape (e.g. terrain regeneration).
+    void replaceGeometry(std::size_t index, const MeshData& data);
     std::size_t addObject(const std::string& name,
                           const glm::mat4& normalization = glm::mat4(1.0f));
     // Standalone primitive: automatically creates an Object with one Instance.
