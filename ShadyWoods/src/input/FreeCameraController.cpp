@@ -1,5 +1,7 @@
 #include "input/FreeCameraController.h"
 
+// No OpenGL header from GLFW: the project loads OpenGL through glad.
+#define GLFW_INCLUDE_NONE
 #include <GLFW/glfw3.h>
 
 #include "scene/Camera.h"
