@@ -131,6 +131,9 @@
     <ClCompile Include="src\procedural\PerlinNoise.cpp">
       <Filter>Source Files\procedural</Filter>
     </ClCompile>
+    <ClCompile Include="src\world\Terrain.cpp">
+      <Filter>Source Files\world</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Dependencies\Resources" />
@@ -546,6 +549,9 @@
     </ClInclude>
     <ClInclude Include="include\procedural\PerlinNoise.h">
       <Filter>Header Files\procedural</Filter>
+    </ClInclude>
+    <ClInclude Include="include\world\Terrain.h">
+      <Filter>Header Files\world</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
