@@ -127,6 +127,7 @@
     <ClInclude Include="include\input\FreeCameraController.h" />
     <ClInclude Include="include\rendering\Light.h" />
     <ClInclude Include="include\rendering\LightingSystem.h" />
+    <ClInclude Include="include\core\Application.h" />
   </ItemGroup>
   <ItemGroup>
   </ItemGroup>
@@ -178,6 +179,7 @@
     <ClCompile Include="src\input\PlayerController.cpp" />
     <ClCompile Include="src\input\FreeCameraController.cpp" />
     <ClCompile Include="src\rendering\LightingSystem.cpp" />
+    <ClCompile Include="src\core\Application.cpp" />
   </ItemGroup>
   <ItemGroup Label="BundledDependencies">
     <None Include="dependencies_GL_GLFW\ImGui\imconfig.h" />
