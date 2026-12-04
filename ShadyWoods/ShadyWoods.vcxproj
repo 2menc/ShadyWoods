@@ -117,6 +117,7 @@
     <ClInclude Include="include\world\StaticProp.h" />
     <ClInclude Include="include\world\Tree.h" />
     <ClInclude Include="include\world\Wall.h" />
+    <ClInclude Include="include\world\Fence.h" />
   </ItemGroup>
   <ItemGroup>
   </ItemGroup>
@@ -159,6 +160,7 @@
     <ClCompile Include="src\world\StaticProp.cpp" />
     <ClCompile Include="src\world\Tree.cpp" />
     <ClCompile Include="src\world\Wall.cpp" />
+    <ClCompile Include="src\world\Fence.cpp" />
   </ItemGroup>
   <ItemGroup Label="BundledDependencies">
     <None Include="dependencies_GL_GLFW\ImGui\imconfig.h" />
