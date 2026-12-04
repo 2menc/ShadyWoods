@@ -59,3 +59,56 @@ void Camera::moveFreeLook(float forward, float right, float vertical) {
     position += movement;
     target += movement;
 }
+
+// -----------------------------------------------------------------------------
+// First-person camera
+// -----------------------------------------------------------------------------
+
+// Spherical to Cartesian conversion:
+//   front = (cos(pitch)*cos(yaw), sin(pitch), cos(pitch)*sin(yaw))
+// Example: yaw = -90, pitch = 0  ->  front = (0, 0, -1), looking towards -Z.
+glm::vec3 Camera::front() const {
+    const float yawRad = glm::radians(yaw);
+    const float pitchRad = glm::radians(pitch);
+    return glm::normalize(glm::vec3(std::cos(pitchRad) * std::cos(yawRad),
+                                    std::sin(pitchRad),
+                                    std::cos(pitchRad) * std::sin(yawRad)));
+}
+
+void Camera::updateTargetFromAngles() {
+    up = glm::vec3(0.0f, 1.0f, 0.0f);
+    target = position + front();
+}
+
+void Camera::setFirstPerson(const glm::vec3& eye, float yawDegrees, float pitchDegrees) {
+    position = eye;
+    eyeHeight = eye.y;
+    yaw = yawDegrees;
+    pitch = std::clamp(pitchDegrees, -89.0f, 89.0f);
+    updateTargetFromAngles();
+}
+
+void Camera::rotateFirstPerson(float deltaX, float deltaY, float sensitivity) {
+    // Moving the mouse right increases yaw; moving it up (negative screen
+    // delta, since screen Y grows downwards) increases pitch.
+    yaw += deltaX * sensitivity;
+    pitch -= deltaY * sensitivity;
+    // At +-90 degrees front would be parallel to 'up' and lookAt() would
+    // become undefined: the clamp keeps the view stable.
+    pitch = std::clamp(pitch, -89.0f, 89.0f);
+    // Keep yaw in a small range to avoid losing float precision over time.
+    if (yaw > 180.0f) yaw -= 360.0f;
+    if (yaw < -180.0f) yaw += 360.0f;
+    updateTargetFromAngles();
+}
+
+void Camera::moveFirstPerson(float forward, float right) {
+    // Horizontal direction only: looking up or down must not make the
+    // observer fly or sink into the floor.
+    const float yawRad = glm::radians(yaw);
+    const glm::vec3 flatFront(std::cos(yawRad), 0.0f, std::sin(yawRad));
+    const glm::vec3 flatRight = glm::normalize(glm::cross(flatFront, glm::vec3(0, 1, 0)));
+    position += flatFront * forward + flatRight * right;
+    position.y = eyeHeight;   // fixed eye height (flat floor)
+    updateTargetFromAngles();
+}

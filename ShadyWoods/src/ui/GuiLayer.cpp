@@ -1,5 +1,6 @@
 #include "ui/GuiLayer.h"
 #include "rendering/Renderer.h"
+#include "input/InputController.h"
 #include "mesh/ObjLoader.h"
 #include "rendering/Texture2D.h"
 #include <GLFW/glfw3.h>
@@ -288,7 +289,7 @@ void GuiLayer::drawMaterials() {
         for (auto& other : obj.instances) other.material=m;
     }
 }
-void GuiLayer::draw(Renderer& renderer, bool moveMode, bool moving) {
+void GuiLayer::draw(Renderer& renderer, InputController& input) {
     ImGui::SetNextWindowSize(ImVec2(435,700),ImGuiCond_FirstUseEver);
     ImGui::Begin("3D Scene - Objects and Instances");
     if (ImGui::BeginTabBar("Panels")) {
@@ -300,7 +301,6 @@ void GuiLayer::draw(Renderer& renderer, bool moveMode, bool moving) {
             if (ImGui::SliderFloat("Anchor size (pixels)", &anchorPixels, 3.0f, 35.0f, "%.0f"))
                 renderer.setAnchorSizePixels(anchorPixels);
             ImGui::Checkbox("Skybox",&showCubemap_);
-            ImGui::Checkbox("Mouse navigation",&navigationMode_);
             ImGui::SeparatorText("Light");
             glm::vec3 p=renderer.lightPosition();
             if (ImGui::DragFloat3("Light position",&p.x,0.1f)) renderer.setLightPosition(p);
@@ -309,10 +309,12 @@ void GuiLayer::draw(Renderer& renderer, bool moveMode, bool moving) {
             float radius=renderer.lightMarkerRadius();
             if (ImGui::SliderFloat("Marker radius",&radius,0.05f,1.5f))
                 renderer.setLightMarkerRadius(radius);
+            ImGui::SeparatorText("First-person navigation");
+            ImGui::SliderFloat("Mouse sensitivity", &input.mouseSensitivity, 0.02f, 0.5f, "%.2f deg/px");
+            ImGui::SliderFloat("Walk speed", &input.walkSpeed, 1.0f, 15.0f, "%.1f u/s");
+            ImGui::SliderFloat("Run multiplier", &input.runMultiplier, 1.0f, 4.0f, "x%.1f");
             ImGui::Separator();
-            ImGui::Text("G: %s",moveMode?"ACTIVE":"move");
-            if (moving) ImGui::TextUnformatted("Dragging in progress");
-            ImGui::TextWrapped("F5: four views; TAB: navigation; 1/2/3: axes; T/R/H: TRS; G + mouse: move; ESC: cancel.");
+            ImGui::TextWrapped("TAB: back to the game | Mouse: look | WASD: walk | SHIFT: run | ESC: quit");
             ImGui::EndTabItem();
         }
         // After picking, the parts tab is opened automatically.
@@ -327,6 +329,27 @@ void GuiLayer::draw(Renderer& renderer, bool moveMode, bool moving) {
         ImGui::EndTabBar();
     }
     if (!message_.empty()) ImGui::TextWrapped("%s",message_.c_str());
-    ImGui::Text("Operation: %s | axis %s",operation_.c_str(),axis_.c_str());
     ImGui::End();
+}
+
+// Drawn with the foreground draw list: no ImGui window, so nothing can
+// receive clicks or keyboard focus while the mouse is captured.
+void GuiLayer::drawPlayHud() const {
+    ImDrawList* overlay = ImGui::GetForegroundDrawList();
+    const ImGuiViewport* viewport = ImGui::GetMainViewport();
+    const ImVec2 center(viewport->Pos.x + viewport->Size.x * 0.5f,
+                        viewport->Pos.y + viewport->Size.y * 0.5f);
+    // Crosshair: two short lines with a dark outline for readability.
+    const float size = 8.0f;
+    const ImU32 shadow = IM_COL32(0, 0, 0, 160);
+    const ImU32 color = IM_COL32(255, 255, 255, 220);
+    overlay->AddLine(ImVec2(center.x - size, center.y), ImVec2(center.x + size, center.y), shadow, 4.0f);
+    overlay->AddLine(ImVec2(center.x, center.y - size), ImVec2(center.x, center.y + size), shadow, 4.0f);
+    overlay->AddLine(ImVec2(center.x - size, center.y), ImVec2(center.x + size, center.y), color, 2.0f);
+    overlay->AddLine(ImVec2(center.x, center.y - size), ImVec2(center.x, center.y + size), color, 2.0f);
+    // Hint in the top-left corner.
+    const char* hint = "TAB: settings   |   WASD: walk   SHIFT: run   ESC: quit";
+    const ImVec2 position(viewport->Pos.x + 12.0f, viewport->Pos.y + 10.0f);
+    overlay->AddText(ImVec2(position.x + 1.0f, position.y + 1.0f), shadow, hint);
+    overlay->AddText(position, IM_COL32(235, 235, 235, 230), hint);
 }

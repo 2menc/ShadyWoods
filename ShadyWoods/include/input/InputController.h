@@ -3,7 +3,6 @@
 #include <glm/glm.hpp>
 
 struct GLFWwindow;
-struct Transform;
 class Camera;
 class Scene;
 class GuiLayer;
@@ -12,6 +11,12 @@ class ViewportManager;
 
 // Handles user interaction; it does not own Scene, Camera or GuiLayer.
 // main() handles the OpenGL loop and the scene construction.
+//
+// Two modes, toggled with TAB:
+//  - PLAY mode (default): the mouse is captured like in a first-person game.
+//    Mouse = look around, WASD = walk, SHIFT = run. The GUI is hidden.
+//  - MENU mode: the cursor is released, the ImGui panel is shown and the
+//    camera stays still. Clicking an object in the scene selects it.
 class InputController {
 public:
     void update(GLFWwindow* window, Camera& camera, Scene& scene,
@@ -28,41 +33,34 @@ public:
     // Overlay with the name of the Object under the pointer.
     static void drawHoveredLabel(const Scene& scene, int hoveredIndex);
 
-    bool moveMode() const { return state_.moveMode; }
-    bool moving() const { return state_.moving; }
-    bool freeLook() const { return state_.freeLook; }
+    // True while the ImGui menu is open (cursor released).
+    bool menuMode() const { return state_.menuMode; }
+
+    // Tunable navigation parameters (editable from the GUI).
+    float mouseSensitivity = 0.10f; // degrees per pixel
+    float walkSpeed = 4.0f;         // world units per second
+    float runMultiplier = 2.0f;     // speed factor while SHIFT is held
 
 private:
+    void setMenuMode(GLFWwindow* window, bool enabled);
+    void updateMenuMouse(GLFWwindow* window);
+
     struct InputState {
-        bool mouseDown = false;
-        bool pickPending = false;
-        double pickX=0,pickY=0;
-        double pressedX=0,pressedY=0;
-        bool canPick=false;
-        bool draggingScene = false;
-        int navigationRegionKind = -1;
+        bool initialized = false;
+        bool menuMode = false;
         bool previousTab = false;
-        bool previousSpace = false;
-        bool previousDelete = false;
-        bool previousF5 = false;
-        bool previousF6 = false;
-        bool freeLook = false;
-        bool freeLookMouseReady = false;
-        double freeLookLastX = 0.0;
-        double freeLookLastY = 0.0;
-        bool previousG = false;
         bool previousEscape = false;
-        bool moveMode = false;
-        bool moving = false;
-        Transform* moveTarget = nullptr;
-        glm::vec3 originalPosition{0.0f};
-        glm::vec3 anchorAtPress{0.0f};
-        glm::vec3 grabPoint{0.0f};
-        glm::vec3 planeNormal{0.0f,1.0f,0.0f};
-        glm::mat3 parentToWorld{1.0f};
-        int dragRegionKind = 3;
+        // Mouse look: last cursor position, reset when entering play mode
+        // so that the first frame does not produce a large jump.
+        bool firstMouse = true;
         double lastX = 0.0;
         double lastY = 0.0;
+        // Menu mode: short click = pick an object.
+        bool mouseDown = false;
+        bool canPick = false;
+        bool pickPending = false;
+        double pressedX = 0.0, pressedY = 0.0;
+        double pickX = 0.0, pickY = 0.0;
     };
 
     InputState state_;

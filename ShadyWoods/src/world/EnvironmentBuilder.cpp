@@ -7,7 +7,7 @@
 #include <iostream>
 #include <stdexcept>
 
-static std::size_t createTree(
+std::size_t EnvironmentBuilder::createTree(
     Scene& scene,
     std::size_t cylinderGeometry,
     std::size_t sphereGeometry,
@@ -45,4 +45,12 @@ std::size_t EnvironmentBuilder::createShed(
 ) {
 
     return -1;
+}
+
+void EnvironmentBuilder::createScene(
+    Scene& scene, std::size_t cubeGeometry, std::size_t sphereGeometry, std::size_t cylinderGeometry,
+    TextureLibrary& textures, float roadWidth, float roadLength,
+    int buildingsPerRow, int buildingsPerColumn, float buildingSpacing)
+{
+    // TODO: build the forest scene here (ground, roads, trees, fence, shed).
 }

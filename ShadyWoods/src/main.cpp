@@ -98,22 +98,18 @@ int main() {
         EnvironmentBuilder::createScene(scene, cubeGeometry, sphereGeometry, cylinderGeometry, textures,roadWidth,roadLength,buildingsPerRow,buildingsPerColumn,buildingSpacing);
 
         // 4. CAMERA AND LIGHTING.
-        // Framing from outside: vehicles in the foreground and buildings in the background.
-        //camera.position = glm::vec3(42.0f, 32.0f, 58.0f);
-        //camera.target = glm::vec3(0.0f, 4.0f, 0.0f);
-        //camera.fovDegrees = 60.0f;
-        
-        camera.position = glm::vec3(0.0f, 35.0f, 80.0f);
-        camera.target = glm::vec3(0.0f, 4.0f, -8.0f);
-        camera.fovDegrees = 55.0f;
+        // First-person start: eyes at 1.7 units, looking towards -Z
+        // (yaw = -90 degrees), level with the horizon (pitch = 0).
+        camera.setFirstPerson(glm::vec3(0.0f, 1.7f, 45.0f), -90.0f, 0.0f);
+        camera.fovDegrees = 60.0f;
 
 
         renderer.setLightPosition(glm::vec3(0.0f, 30.0f, 30.0f));
         
         GuiLayer gui(window,scene,geometryIds,textures);
         
-        // The InputController class handles the user's interaction with the scene: keyboard and mouse input, camera navigation,
-        // object selection through picking, object dragging, detection of the object under the cursor (hover)
+        // The InputController class handles the user's interaction: first-person
+        // camera (mouse look + WASD) in play mode, GUI and object picking in menu mode (TAB).
 
         InputController input;  
 
@@ -134,7 +130,14 @@ int main() {
             if (width < 2 || height < 2) continue;
 
             gui.beginFrame();
-            gui.draw(renderer, input.moveMode(), input.moving());
+
+            // Input first: it may toggle play/menu mode (TAB) for this frame.
+            input.update(window, camera, scene, gui, picker,
+                         viewportManager, dt);
+
+            // Menu mode: settings panel. Play mode: crosshair and hint only.
+            if (input.menuMode()) gui.draw(renderer, input);
+            else                  gui.drawPlayHud();
 
             // The clickable radius follows the visible diameter of the anchor.
             picker.setAnchorPickRadiusPixels(renderer.anchorSizePixels() * 0.5f + 2.0f);
@@ -142,10 +145,6 @@ int main() {
             // Enable the skybox
             renderer.setSkyboxEnabled(gui.showCubemap());
 
-            input.update(window, camera, scene, gui, picker,
-                         viewportManager, dt);
-
-            
             glViewport(0, 0, width, height);
             glClearColor(gui.background().r, gui.background().g,
                          gui.background().b, gui.background().a);
@@ -162,7 +161,7 @@ int main() {
             viewportManager.draw(
                 scene, renderer, camera, width, height,
                 gui.wireframe(),
-                gui.showAnchor(),
+                gui.showAnchor() && input.menuMode(), // anchors are editor helpers: hidden while playing
                 gui.selected(), // gui.selected() returns the index of the selected object, or -1 if no object is selected.
                 hoveredIndex, // index of the Object under the cursor
                 gui.selectedPart()  // local index of the selected Instance in the Object
