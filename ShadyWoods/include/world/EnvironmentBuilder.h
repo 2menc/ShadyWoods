@@ -33,7 +33,16 @@ public:
         std::size_t cylinderGeometry
     );
 
-    static void createScene(Scene& scene, std::size_t cubeGeometry, std::size_t sphereGeometry, std::size_t cylinderGeometry, TextureLibrary& textures, float roadWidth, float roadLength, int buildingsPerRow, int buildingsPerColumn, float buildingSpacing);
+    static std::size_t createGround(
+        Scene& scene,
+        std::size_t planeGeometry,
+        float size
+    );
+
+    static void createScene(Scene& scene, std::size_t cubeGeometry, std::size_t planeGeometry,
+        std::size_t sphereGeometry, std::size_t cylinderGeometry,
+        TextureLibrary& textures, float roadWidth, float roadLength,
+        int buildingsPerRow, int buildingsPerColumn, float buildingSpacing);
 
 
    };
