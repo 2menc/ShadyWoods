@@ -50,6 +50,7 @@ void InputController::setMenuMode(GLFWwindow* window, bool enabled) {
     s.mouseDown = false;
     s.canPick = false;
     s.pickPending = false;
+    s.rightDown = false;
 }
 
 // -----------------------------------------------------------------------------
@@ -81,8 +82,14 @@ void InputController::update(GLFWwindow* window, Camera& camera, Scene& scene,
     s.previousTab = tab;
 
     if (s.menuMode) {
-        // The camera stays still: mouse and keyboard belong to the GUI.
         updateMenuMouse(window);
+        // Free camera: the world can be explored with the cursor released,
+        // as in the original editor. Otherwise the camera stays still and
+        // mouse and keyboard belong to the GUI.
+        if (freeCamera) {
+            updateMenuLook(window, camera, dt);
+            if (!io.WantCaptureKeyboard) updateFlyMovement(window, camera, dt);
+        }
         return;
     }
 
@@ -103,7 +110,13 @@ void InputController::update(GLFWwindow* window, Camera& camera, Scene& scene,
     camera.rotateFirstPerson(deltaX, deltaY, mouseSensitivity);
 
     // --- Keyboard movement --------------------------------------------------
-    // Input direction in camera space: x = right, y = forward.
+    if (freeCamera) {
+        updateFlyMovement(window, camera, dt);
+        return;
+    }
+    const bool running = glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS;
+
+    // Walk mode. Input direction in camera space: x = right, y = forward.
     glm::vec2 direction(0.0f);
     if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) direction.y += 1.0f;
     if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) direction.y -= 1.0f;
@@ -113,13 +126,62 @@ void InputController::update(GLFWwindow* window, Camera& camera, Scene& scene,
     // Normalizing keeps diagonal movement (W+D) as fast as straight movement:
     // without it the length would be sqrt(2) = 1.41 times larger.
     const float length = glm::length(direction);
-    if (length > 0.0f) {
-        direction /= length;
-        const bool running = glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS;
-        // distance = speed * time: frame-rate independent movement.
-        const float distance = walkSpeed * (running ? runMultiplier : 1.0f) * dt;
-        camera.moveFirstPerson(direction.y * distance, direction.x * distance);
+    if (length > 0.0f) direction /= length;
+    // distance = speed * time: frame-rate independent movement.
+    const float distance = walkSpeed * (running ? runMultiplier : 1.0f) * dt;
+    // Called every frame (even with zero movement): after leaving fly mode
+    // it brings the observer back to the floor at camera.eyeHeight.
+    camera.moveFirstPerson(direction.y * distance, direction.x * distance);
+}
+
+// Fly mode (the previous Free Look): horizontal movement plus Q/E for the
+// height, which is NOT clamped to the eye height.
+void InputController::updateFlyMovement(GLFWwindow* window, Camera& camera, float dt) {
+    const bool running = glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS;
+    const float step = flySpeed * (running ? runMultiplier : 1.0f) * dt;
+    float forward = 0.0f, right = 0.0f, vertical = 0.0f;
+    if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) forward += step;
+    if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) forward -= step;
+    if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) right += step;
+    if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) right -= step;
+    if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS) vertical += step;
+    if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS) vertical -= step;
+    camera.moveFreeLook(forward, right, vertical);
+}
+
+// Menu mode with free camera: the cursor is visible, so the view is rotated
+// with the arrow keys or by dragging with the right mouse button.
+void InputController::updateMenuLook(GLFWwindow* window, Camera& camera, float dt) {
+    InputState& s = state_;
+    const ImGuiIO& io = ImGui::GetIO();
+
+    // Arrow keys: 90 degrees per second.
+    if (!io.WantCaptureKeyboard) {
+        const float turn = 90.0f * dt;
+        float yawStep = 0.0f, pitchStep = 0.0f;
+        if (glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS)  yawStep -= turn;
+        if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS) yawStep += turn;
+        if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS)    pitchStep += turn;
+        if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS)  pitchStep -= turn;
+        // rotateFirstPerson works in pixels * sensitivity: sensitivity 1
+        // means the deltas are already in degrees (pitch uses -deltaY).
+        if (yawStep != 0.0f || pitchStep != 0.0f)
+            camera.rotateFirstPerson(yawStep, -pitchStep, 1.0f);
     }
+
+    // Right mouse button drag, ignored when it starts over the GUI.
+    double x = 0.0, y = 0.0;
+    glfwGetCursorPos(window, &x, &y);
+    const bool right = glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS;
+    if (right && !s.rightDown && io.WantCaptureMouse) return; // drag started on the GUI
+    if (right && s.rightDown) {
+        camera.rotateFirstPerson(static_cast<float>(x - s.rightLastX),
+                                 static_cast<float>(y - s.rightLastY),
+                                 mouseSensitivity);
+    }
+    s.rightDown = right;
+    s.rightLastX = x;
+    s.rightLastY = y;
 }
 
 // Menu mode: a short click outside the GUI requests a pick.

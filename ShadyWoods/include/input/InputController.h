@@ -40,10 +40,18 @@ public:
     float mouseSensitivity = 0.10f; // degrees per pixel
     float walkSpeed = 4.0f;         // world units per second
     float runMultiplier = 2.0f;     // speed factor while SHIFT is held
+    // Free camera (fly mode): no fixed eye height, Q/E move up/down.
+    // Unchecked: the observer walks on the floor at camera.eyeHeight.
+    bool freeCamera = false;
+    float flySpeed = 9.0f;          // world units per second in fly mode
 
 private:
     void setMenuMode(GLFWwindow* window, bool enabled);
     void updateMenuMouse(GLFWwindow* window);
+    // Fly movement shared by play mode and menu mode (free camera).
+    void updateFlyMovement(GLFWwindow* window, Camera& camera, float dt);
+    // Menu mode + free camera: arrows or right-drag rotate the view.
+    void updateMenuLook(GLFWwindow* window, Camera& camera, float dt);
 
     struct InputState {
         bool initialized = false;
@@ -61,6 +69,9 @@ private:
         bool pickPending = false;
         double pressedX = 0.0, pressedY = 0.0;
         double pickX = 0.0, pickY = 0.0;
+        // Menu mode: right mouse button drag to look around.
+        bool rightDown = false;
+        double rightLastX = 0.0, rightLastY = 0.0;
     };
 
     InputState state_;

@@ -95,8 +95,9 @@ int main() {
         int buildingsPerColumn = 5;
         float buildingSpacing = 12.0f;
 
-        EnvironmentBuilder::createScene(scene, cubeGeometry, sphereGeometry, cylinderGeometry, textures,roadWidth,roadLength,buildingsPerRow,buildingsPerColumn,buildingSpacing);
-
+        EnvironmentBuilder::createScene(scene, cubeGeometry, planeGeometry, sphereGeometry, 
+            cylinderGeometry, textures, roadWidth, roadLength, buildingsPerRow, buildingsPerColumn, buildingSpacing);
+       
         // 4. CAMERA AND LIGHTING.
         // First-person start: eyes at 1.7 units, looking towards -Z
         // (yaw = -90 degrees), level with the horizon (pitch = 0).
