@@ -1,4 +1,17 @@
-* text=auto eol=lf
-*.[cC][mM][dD] text eol=crlf
-*.[bB][aA][tT] text eol=crlf
-*.[pP][sS]1 text eol=crlf
+# Normalize all text files to LF in the repository
+* text=auto
+
+# Visual Studio solution/project files: keep CRLF on checkout
+*.sln               text eol=crlf
+*.vcxproj           text eol=crlf
+*.vcxproj.filters   text eol=crlf
+*.[cC][mM][dD]      text eol=crlf
+*.[bB][aA][tT]      text eol=crlf
+*.[pP][sS]1         text eol=crlf
+
+# Binary files: never convert
+*.png  binary
+*.jpg  binary
+*.dll  binary
+*.lib  binary
+*.exe  binary
