@@ -313,8 +313,15 @@ void GuiLayer::draw(Renderer& renderer, InputController& input) {
             ImGui::SliderFloat("Mouse sensitivity", &input.mouseSensitivity, 0.02f, 0.5f, "%.2f deg/px");
             ImGui::SliderFloat("Walk speed", &input.walkSpeed, 1.0f, 15.0f, "%.1f u/s");
             ImGui::SliderFloat("Run multiplier", &input.runMultiplier, 1.0f, 4.0f, "x%.1f");
+            ImGui::Checkbox("Free camera (fly)", &input.freeCamera);
+            if (input.freeCamera) {
+                ImGui::SameLine();
+                ImGui::TextDisabled("Q/E: up/down");
+                ImGui::TextWrapped("Also with this panel open: WASD/Q/E move, arrows or right-drag rotate.");
+                ImGui::SliderFloat("Fly speed", &input.flySpeed, 1.0f, 40.0f, "%.1f u/s");
+            }
             ImGui::Separator();
-            ImGui::TextWrapped("TAB: back to the game | Mouse: look | WASD: walk | SHIFT: run | ESC: quit");
+            ImGui::TextWrapped("TAB: back to the game | Mouse: look | WASD: walk | SHIFT: run | Q/E: up/down (free camera) | ESC: quit");
             ImGui::EndTabItem();
         }
         // After picking, the parts tab is opened automatically.
