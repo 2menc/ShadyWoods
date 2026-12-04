@@ -48,6 +48,12 @@
     <Filter Include="Source Files\procedural">
       <UniqueIdentifier>{2b5b7dc8-2a18-4855-914a-cf9cd466f93d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\physics">
+      <UniqueIdentifier>{3f0ed5bd-8fb0-41fa-ad80-a71fef4935da}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\physics">
+      <UniqueIdentifier>{51d05a00-2f87-4fe7-b0d3-dab73917ecb9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="shaders">
       <UniqueIdentifier>{ffc1c9c5-1339-4e07-905e-d71a0719ba81}</UniqueIdentifier>
     </Filter>
@@ -133,6 +139,9 @@
     </ClCompile>
     <ClCompile Include="src\world\Terrain.cpp">
       <Filter>Source Files\world</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\Colliders.cpp">
+      <Filter>Source Files\physics</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -552,6 +561,9 @@
     </ClInclude>
     <ClInclude Include="include\world\Terrain.h">
       <Filter>Header Files\world</Filter>
+    </ClInclude>
+    <ClInclude Include="include\physics\Colliders.h">
+      <Filter>Header Files\physics</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
