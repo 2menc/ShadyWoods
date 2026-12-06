@@ -43,8 +43,9 @@ void Player::setMoveVelocity(const glm::vec2& horizontal) {
 }
 
 void Player::jump(float gravityMagnitude) {
-    if (onGround) {
+    if (onGround_) {
         this->addImpulse({ 0, this->mass_ * sqrt(2 * gravityMagnitude * settings.jumpHeight), 0 });
+        onGround_ = false;
     }
 }
 

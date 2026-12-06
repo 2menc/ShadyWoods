@@ -3,25 +3,41 @@
 #include "physics/PhysicsBody.h"
 
 void PhysicsWorld::add(PhysicsBody& body) {
-    // TODO: store &body (ignore duplicates).
-    (void)body;
+    for (auto &b : bodies_) {
+        if (&body == b) {
+            return;
+        }
+    }
+
+    this->bodies_.push_back(&body);
 }
 
 void PhysicsWorld::remove(const PhysicsBody& body) {
-    // TODO: erase &body from bodies_.
-    (void)body;
+    for (auto it = this->bodies_.begin(); it != bodies_.end(); ++it) {
+        if (*it == &body) {
+            this->bodies_.erase(it);
+            return;
+        }
+    }
 }
 
 void PhysicsWorld::clear() {
-    // TODO: remove every registered body.
+    for (auto it = this->bodies_.begin(); it != bodies_.end(); ++it) {
+        this->bodies_.erase(it);
+    }
 }
 
 void PhysicsWorld::step(float dt) {
-    // TODO: accumulator_ += dt; while (accumulator_ >= fixedTimeStep)
-    //       { applyGlobalForces(); integrate every body; accumulator_ -= fixedTimeStep; }
-    (void)dt;
+    this->accumulator_ += dt;
+    while (accumulator_ >= dt)
+    { 
+        applyGlobalForces(); 
+        accumulator_ -= dt; 
+    }
 }
 
 void PhysicsWorld::applyGlobalForces() {
-    // TODO: body->addForce(gravity * body->mass()) for bodies that use gravity.
+    for (auto& body : this->bodies_) {
+        if (body->usesGravity()) body->addForce(gravity * body->mass());
+    }
 }

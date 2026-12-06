@@ -1,6 +1,7 @@
 #pragma once
 
 #include <glm/glm.hpp>
+#include <stdexcept>
 
 // A body moved by forces. Integration uses semi-implicit Euler:
 //   a = F / m,  v += a * dt,  p += v * dt
