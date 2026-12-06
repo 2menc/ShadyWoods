@@ -4,6 +4,8 @@
 #include "mesh/GeometryLibrary.h"
 #include "world/Entity.h"
 #include "world/Tree.h"
+#include <algorithm>
+#include <functional>
 
 World::World() = default;
 World::~World() = default;
@@ -21,39 +23,72 @@ void World::build(Scene& scene, const GeometryLibrary& geometries) {
 }
 
 void World::update(float dt) {
-    // TODO: player_.update(dt); physics_.step(dt);
-    //       player_.resolveContacts(terrain_, collisions_);
-    //       update(dt) of every active entity.
-    (void)dt;
+    player_.update(dt); 
+    physics_.step(dt);
+    player_.resolveContacts(terrain_, collisions_);
+    update(dt);  
 }
 
 void World::reset() {
-    // TODO: player_.respawn().
+    player_.respawn();
 }
 
 Entity& World::addEntity(std::unique_ptr<Entity> entity, Scene& scene,
                          const GeometryLibrary& geometries) {
-    // TODO: entity->spawn(scene, geometries); dynamic_cast to Collidable /
-    //       PhysicsBody and register it in collisions_ / physics_.
-    (void)scene; (void)geometries;
+    entity->spawn(scene, geometries);
+
+    PhysicsBody* pb = (dynamic_cast<PhysicsBody*>(entity.get()));
+    if (pb != nullptr) physics_.add(*pb);
+
+    Collidable* coll = (dynamic_cast<Collidable*>(entity.get()));
+    if (coll != nullptr) collisions_.add(*coll);
+
     entities_.push_back(std::move(entity));
     return *entities_.back();
 }
 
 void World::regenerateTerrain(Scene& scene) {
-    // TODO: terrain_.rebuild(scene, &terrainNoise_); re-place props on heightAt();
-    //       collisions_.pushOut() for the player.
-    (void)scene;
+    terrain_.rebuild(scene, &terrainNoise_);
+
+    for (auto& e : entities_) {
+        StaticProp* sp = dynamic_cast<StaticProp*>(e.get());
+
+        if (sp != nullptr) {
+            sp->setPosition(glm::vec3(
+                sp->position().x,
+                terrain_.heightAt(sp->position().x, sp->position().z),
+                sp->position().z
+            ), scene);
+        }
+    }
+
+    collisions_.pushOut(CylinderCollider(player_.position(), player_.settings.radius, player_.settings.height), &player_);
 }
 
 void World::regenerateForest(Scene& scene, const GeometryLibrary& geometries) {
-    // TODO: clearForest(scene); for each tree from forest_.generate(terrain_, forestNoise_):
-    //       store it in trees_ and addEntity(...).
-    (void)scene; (void)geometries;
+    clearForest(scene);
+
+    std::vector<std::unique_ptr<Tree>> trees = forest_.generate(terrain_, forestNoise_);
+    for (auto& t : trees) {
+        Tree* tree = t.get();                                // save the raw pointer BEFORE the move
+        addEntity(std::move(t), scene, geometries);          
+        trees_.push_back(tree);                             
+    }
 }
 
 void World::clearForest(Scene& scene) {
-    // TODO: unregister and remove every Tree (scene Objects in descending index
-    //       order, since Scene::removeObject shifts the following indices).
-    (void)scene;
+    for (Tree* tree : trees_) collisions_.remove(*tree);
+
+    std::vector<std::size_t> indexes;
+    for (Tree* tree : trees_) if (tree->hasSceneObject()) indexes.push_back(tree->sceneObject());
+
+    std::sort(indexes.begin(), indexes.end(), std::greater<std::size_t>());
+    for (std::size_t index : indexes) scene.removeObject(index);
+    // erasing the unique_ptrs destroys the Tree objects.
+    entities_.erase(std::remove_if(entities_.begin(), entities_.end(),
+        [this](const std::unique_ptr<Entity>& e) {
+            return std::find(trees_.begin(), trees_.end(), e.get()) != trees_.end();
+        }), entities_.end());
+
+    trees_.clear();
 }
