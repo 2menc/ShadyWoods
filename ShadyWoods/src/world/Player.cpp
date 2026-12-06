@@ -12,10 +12,6 @@ Player::Player(const glm::vec3& spawnFeet)
 }
 
 void Player::spawn(Scene& scene, const GeometryLibrary& geometries) {
-    // TODO: debug Object "Player" with a cylinder scaled to (radius, height / 2, radius),
-    //       hidden in first person and visible only in free camera mode.
-    (void)scene; (void)geometries;
-
     this->sceneObject_ = scene.addObject("Player");
     
     const std::size_t part = scene.addPart(this->sceneObject_, geometries.cylinder, "Body");
@@ -47,8 +43,9 @@ void Player::setMoveVelocity(const glm::vec2& horizontal) {
 }
 
 void Player::jump(float gravityMagnitude) {
-    // TODO: if onGround_, addImpulse((0, mass * sqrt(2 * g * jumpHeight), 0)).
-    (void)gravityMagnitude;
+    if (onGround) {
+        this->addImpulse({ 0, this->mass_ * sqrt(2 * gravityMagnitude * settings.jumpHeight), 0 });
+    }
 }
 
 void Player::resolveContacts(const Terrain& terrain, CollisionWorld& world) {
@@ -63,7 +60,10 @@ void Player::resolveContacts(const Terrain& terrain, CollisionWorld& world) {
 }
 
 void Player::respawn() {
-    // TODO: position_ = spawnFeet_, velocity_ = 0, onGround_ = false, syncCollider().
+    this->position_ = spawnFeet_;
+    this->velocity_ = { 0.0f, 0.0f, 0.0f };
+    this->onGround_ = false;
+    this->syncCollider();
 }
 
 glm::vec3 Player::eyePosition() const {
@@ -71,5 +71,5 @@ glm::vec3 Player::eyePosition() const {
 }
 
 void Player::syncCollider() {
-    // TODO: collider_ = CylinderCollider(position_, settings.radius, settings.height).
+    this->collider_ = CylinderCollider(this->position_, settings.radius, settings.height);
 }

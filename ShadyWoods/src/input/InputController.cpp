@@ -114,31 +114,13 @@ void InputController::update(GLFWwindow* window, Camera& camera, Scene& scene,
         updateFlyMovement(window, camera, dt);
         return;
     }
-    const bool running = glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS;
-
-    // Walk mode. Input direction in camera space: x = right, y = forward.
-    glm::vec2 direction(0.0f);
-    if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) direction.y += 1.0f;
-    if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) direction.y -= 1.0f;
-    if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) direction.x += 1.0f;
-    if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) direction.x -= 1.0f;
-
-    // Normalizing keeps diagonal movement (W+D) as fast as straight movement:
-    // without it the length would be sqrt(2) = 1.41 times larger.
-    const float length = glm::length(direction);
-    if (length > 0.0f) direction /= length;
-    // distance = speed * time: frame-rate independent movement.
-    const float distance = walkSpeed * (running ? runMultiplier : 1.0f) * dt;
-    // Called every frame (even with zero movement): after leaving fly mode
-    // it brings the observer back to the floor at camera.eyeHeight.
-    camera.moveFirstPerson(direction.y * distance, direction.x * distance);
 }
 
 // Fly mode (the previous Free Look): horizontal movement plus Q/E for the
 // height, which is NOT clamped to the eye height.
 void InputController::updateFlyMovement(GLFWwindow* window, Camera& camera, float dt) {
     const bool running = glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS;
-    const float step = flySpeed * (running ? runMultiplier : 1.0f) * dt;
+    const float step = flySpeed * (running ? flyRunMultiplier : 1.0f) * dt;
     float forward = 0.0f, right = 0.0f, vertical = 0.0f;
     if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) forward += step;
     if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) forward -= step;

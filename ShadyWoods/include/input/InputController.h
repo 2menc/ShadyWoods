@@ -38,12 +38,11 @@ public:
 
     // Tunable navigation parameters (editable from the GUI).
     float mouseSensitivity = 0.10f; // degrees per pixel
-    float walkSpeed = 4.0f;         // world units per second
-    float runMultiplier = 2.0f;     // speed factor while SHIFT is held
     // Free camera (fly mode): no fixed eye height, Q/E move up/down.
     // Unchecked: the observer walks on the floor at camera.eyeHeight.
     bool freeCamera = false;
     float flySpeed = 9.0f;          // world units per second in fly mode
+    float flyRunMultiplier = 2.0f;    // speed factor while SHIFT is held in fly mode
 
 private:
     void setMenuMode(GLFWwindow* window, bool enabled);
