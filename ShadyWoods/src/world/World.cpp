@@ -26,7 +26,9 @@ void World::update(float dt) {
     player_.update(dt); 
     physics_.step(dt);
     player_.resolveContacts(terrain_, collisions_);
-    update(dt);  
+
+    for (auto& e : entities_)
+        if (e->isActive()) e->update(dt);
 }
 
 void World::reset() {
