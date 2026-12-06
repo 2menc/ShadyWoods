@@ -26,11 +26,12 @@ void PhysicsWorld::clear() {
 }
 
 void PhysicsWorld::step(float dt) {
-    this->accumulator_ += dt;
-    while (accumulator_ >= dt)
-    { 
-        applyGlobalForces(); 
-        accumulator_ -= dt; 
+    accumulator_ += dt;
+    while (accumulator_ >= fixedTimeStep) {
+        applyGlobalForces();                       // gravity
+        for (PhysicsBody* body : bodies_)
+            body->integrate(fixedTimeStep);        // velocity -> position: here things move
+        accumulator_ -= fixedTimeStep;
     }
 }
 
