@@ -6,6 +6,9 @@
 #include <cmath>
 
 #include "physics/Colliders.h"
+
+#define DISTANCE_THRESHOLD 1e-4f
+
 class Collidable;
 
 // Registry of every Collidable in the world and collision queries for
