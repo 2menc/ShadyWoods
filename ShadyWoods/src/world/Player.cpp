@@ -50,14 +50,14 @@ void Player::jump(float gravityMagnitude) {
 }
 
 void Player::resolveContacts(const Terrain& terrain, CollisionWorld& world) {
+    onGround_ = false;
+
     const float currentTerrainHeight = terrain.heightAt(position_.x, position_.z);
     if (this->position_.y < currentTerrainHeight) {
         this->position_.y = currentTerrainHeight;
         this->velocity_.y = 0.0f;
         this->onGround_ = true;
     }
-
-    world.resolveMovement(*this, this->collider_, this->accumulatedForce_);
 }
 
 void Player::respawn() {
