@@ -3,7 +3,7 @@
 #include "physics/Collidable.h"
 
 void CollisionWorld::add(Collidable& collidable) {
-    for (Collidable *c : collidables_) {
+    for (Collidable* c : collidables_) {
         if (c == &collidable) {
             return;
         }
@@ -36,11 +36,11 @@ bool CollisionWorld::collides(const Collider& shape, const Collidable* ignore) c
 }
 
 glm::vec3 CollisionWorld::resolveMovement(Collidable& mover, const CylinderCollider& shape,
-                                          const glm::vec3& desiredDelta) const {
+    const glm::vec3& desiredDelta) const {
     // TODO: sub-steps no longer than radius / 2; for each step try X, then Z,
     //       accepting an axis only if the moved shape does not collide.
-    (void)mover;
-    return shape.base + desiredDelta;
+    
+
 }
 
 glm::vec3 CollisionWorld::pushOut(const CylinderCollider& shape, const Collidable* ignore) const {
