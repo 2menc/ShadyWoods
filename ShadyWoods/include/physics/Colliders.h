@@ -1,6 +1,7 @@
 #pragma once
 
 #include <glm/glm.hpp>
+#include <iostream>
 
 // Axis-aligned bounding box in world space.
 struct AABB {
