@@ -76,5 +76,4 @@ void EnvironmentBuilder::createScene(Scene& scene, std::size_t cubeGeometry, std
     int buildingsPerRow, int buildingsPerColumn, float buildingSpacing)
 {
     // TODO: build the forest scene here (ground, roads, trees, fence, shed).
-    createGround(scene, planeGeometry, 200.0f);
 }
