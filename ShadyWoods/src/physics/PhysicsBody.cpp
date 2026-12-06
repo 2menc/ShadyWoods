@@ -16,5 +16,9 @@ void PhysicsBody::integrate(float dt) {
 }
 
 void PhysicsBody::setMass(float mass) {
-    if(mass > 0) mass_ = mass;
+    if (mass < 0) {
+        throw std::invalid_argument("The mass should be positive");
+        return;
+    }
+    mass_ = mass;
 }
