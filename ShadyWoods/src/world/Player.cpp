@@ -15,12 +15,31 @@ void Player::spawn(Scene& scene, const GeometryLibrary& geometries) {
     // TODO: debug Object "Player" with a cylinder scaled to (radius, height / 2, radius),
     //       hidden in first person and visible only in free camera mode.
     (void)scene; (void)geometries;
+
+    this->sceneObject_ = scene.addObject("Player");
+    
+    const std::size_t part = scene.addPart(this->sceneObject_, geometries.cylinder, "Body");
+    
+
+    Instance& body = scene.object(this->sceneObject_).instances[part];
+    body.setTRS(
+        glm::vec3(0.0f, settings.height, 0.0f),
+        glm::vec3(0.0f),
+        glm::vec3(settings.radius, settings.height, settings.radius)
+    );
+    body.color = glm::vec3(0.9f, 0.6f, 0.2f);
+    body.useUniformColor = true;
+
+    Object& obj = scene.object(sceneObject_);
+    obj.setTRS(position_);
+    obj.visible = false;
+    obj.selectable = false;
 }
 
 void Player::update(float dt) {
-    // TODO: copy moveVelocity_ into velocity_.x / velocity_.z before integration
-    //       and keep the debug Object aligned with position_.
     (void)dt;
+    velocity_.x = moveVelocity_.x;
+    velocity_.z = moveVelocity_.y;  
 }
 
 void Player::setMoveVelocity(const glm::vec2& horizontal) {
@@ -33,11 +52,14 @@ void Player::jump(float gravityMagnitude) {
 }
 
 void Player::resolveContacts(const Terrain& terrain, CollisionWorld& world) {
-    // TODO: 1. ground: if position_.y < terrain.heightAt(x, z) put the feet on it,
-    //          set velocity_.y = 0 and onGround_ = true;
-    //       2. obstacles: world.resolveMovement(*this, collider_, delta);
-    //       3. syncCollider().
-    (void)terrain; (void)world;
+    const float currentTerrainHeight = terrain.heightAt(position_.x, position_.z);
+    if (this->position_.y < currentTerrainHeight) {
+        this->position_.y = currentTerrainHeight;
+        this->velocity_.y = 0.0f;
+        this->onGround_ = true;
+    }
+
+    world.resolveMovement(*this, this->collider_, this->accumulatedForce_);
 }
 
 void Player::respawn() {
