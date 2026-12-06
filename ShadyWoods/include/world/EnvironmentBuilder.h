@@ -8,6 +8,7 @@ class Scene;
 // The position in the scene is chosen by the caller through Object::setTRS().
 class EnvironmentBuilder {
 public:
+
     static std::size_t createTree(
         Scene& scene,
         std::size_t cylinderGeometry,
@@ -44,5 +45,4 @@ public:
         TextureLibrary& textures, float roadWidth, float roadLength,
         int buildingsPerRow, int buildingsPerColumn, float buildingSpacing);
 
-
-   };
+};
