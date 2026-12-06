@@ -1,9 +1,11 @@
 #pragma once
 #include "scene/Scene.h"
 #include "rendering/TextureLibrary.h"
+#include "mesh/GeometryLibrary.h"
 #include <array>
 #include <string>
 #include <glm/glm.hpp>
+
 struct GLFWwindow;
 class Renderer;
 class InputController;
@@ -12,7 +14,7 @@ class InputController;
 class GuiLayer {
 public:
     GuiLayer(GLFWwindow* window, Scene& scene,
-             const std::array<std::size_t,7>& geometryIds, TextureLibrary& textures);
+             const GeometryLibrary& geometries, TextureLibrary& textures);
     ~GuiLayer();
     void beginFrame();
     // Settings panel, shown only in menu mode (TAB).

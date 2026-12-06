@@ -43,20 +43,21 @@ void Player::setMoveVelocity(const glm::vec2& horizontal) {
 }
 
 void Player::jump(float gravityMagnitude) {
-    if (onGround) {
+    if (onGround_) {
         this->addImpulse({ 0, this->mass_ * sqrt(2 * gravityMagnitude * settings.jumpHeight), 0 });
+        onGround_ = false;
     }
 }
 
 void Player::resolveContacts(const Terrain& terrain, CollisionWorld& world) {
+    onGround_ = false;
+
     const float currentTerrainHeight = terrain.heightAt(position_.x, position_.z);
     if (this->position_.y < currentTerrainHeight) {
         this->position_.y = currentTerrainHeight;
         this->velocity_.y = 0.0f;
         this->onGround_ = true;
     }
-
-    world.resolveMovement(*this, this->collider_, this->accumulatedForce_);
 }
 
 void Player::respawn() {

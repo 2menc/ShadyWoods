@@ -19,7 +19,10 @@
 #include "world/EnvironmentBuilder.h"
 #include <imgui.h>
 #include "mesh/ObjLoader.h"
+#include "mesh/GeometryLibrary.h"
 #include "input/InputController.h"
+#include "world/World.h"
+#include "input/PlayerController.h"
 
 void setMaterial(    Scene& scene, std::size_t index, const glm::vec3& diffuse, float shine)
 {
@@ -74,19 +77,7 @@ int main() {
         Camera camera;
 
         // 2. GEOMETRIES: shapes are defined in their local reference frame.
-        std::size_t cubeGeometry = scene.addGeometry(ShapeGenerator::cube());
-        std::size_t planeGeometry = scene.addGeometry(ShapeGenerator::plane());
-        std::size_t pyramidGeometry = scene.addGeometry(ShapeGenerator::pyramid());
-        std::size_t sphereGeometry = scene.addGeometry(ShapeGenerator::sphere());
-        std::size_t torusGeometry = scene.addGeometry(ShapeGenerator::torus());
-        std::size_t cylinderGeometry = scene.addGeometry(ShapeGenerator::cylinder());
-        std::size_t coneGeometry = scene.addGeometry(ShapeGenerator::cone());
-
-        std::array<std::size_t,7> geometryIds = {
-            cubeGeometry,planeGeometry,pyramidGeometry,sphereGeometry,torusGeometry,
-            cylinderGeometry,coneGeometry
-        };
-
+        GeometryLibrary geometries = GeometryLibrary::createDefault(scene);
        
         // Space for the neighborhood, the row of trees and the vehicle area.
         float roadWidth = 300.0f;
@@ -95,29 +86,34 @@ int main() {
         int buildingsPerColumn = 5;
         float buildingSpacing = 12.0f;
 
-        EnvironmentBuilder::createScene(scene, cubeGeometry, planeGeometry, sphereGeometry, 
-            cylinderGeometry, textures, roadWidth, roadLength, buildingsPerRow, buildingsPerColumn, buildingSpacing);
+        EnvironmentBuilder::createScene(scene, geometries.cube, geometries.plane, geometries.sphere,
+            geometries.cylinder, textures, roadWidth, roadLength, buildingsPerRow, buildingsPerColumn, buildingSpacing);
+
+        World world;
+        world.build(scene, geometries);
        
         // 4. CAMERA AND LIGHTING.
         // First-person start: eyes at 1.7 units, looking towards -Z
         // (yaw = -90 degrees), level with the horizon (pitch = 0).
         camera.setFirstPerson(glm::vec3(0.0f, 1.7f, 45.0f), -90.0f, 0.0f);
-        camera.fovDegrees = 60.0f;
-
+        camera.fovDegrees = 90.0f;
 
         renderer.setLightPosition(glm::vec3(0.0f, 30.0f, 30.0f));
         
-        GuiLayer gui(window,scene,geometryIds,textures);
+        GuiLayer gui(window, scene, geometries, textures);
         
         // The InputController class handles the user's interaction: first-person
         // camera (mouse look + WASD) in play mode, GUI and object picking in menu mode (TAB).
 
         InputController input;  
+        PlayerController playerController;
 
         // The ViewportManager class manages the four viewports of the project: perspective view, front view, side view, top view.
         ViewportManager viewportManager;
         
         double lastTime = glfwGetTime();
+
+        srand(time(NULL));  // for props 
 
         // 5. RENDER LOOP.
         while (!glfwWindowShouldClose(window)) {
@@ -136,6 +132,19 @@ int main() {
             input.update(window, camera, scene, gui, picker,
                          viewportManager, dt);
 
+            // player and walking
+            Player& player = world.player();
+            if (!input.menuMode() && !input.freeCamera)
+                playerController.update(window, camera, player, -world.physics().gravity.y, dt);
+            else
+                player.setMoveVelocity(glm::vec2(0.0f));
+
+            ///
+            world.update(dt);   // physics: gravity, ground
+            ///
+
+            // The camera stays in the player's eyes, except in fly mode.
+            if (!input.freeCamera) PlayerController::syncCamera(camera, player);
             // Menu mode: settings panel. Play mode: crosshair and hint only.
             if (input.menuMode()) gui.draw(renderer, input);
             else                  gui.drawPlayHud();

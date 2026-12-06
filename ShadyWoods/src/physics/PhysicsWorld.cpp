@@ -5,10 +5,11 @@
 void PhysicsWorld::add(PhysicsBody& body) {
     for (auto &b : bodies_) {
         if (&body == b) {
-            this->bodies_.push_back(&body);
             return;
         }
     }
+
+    this->bodies_.push_back(&body);
 }
 
 void PhysicsWorld::remove(const PhysicsBody& body) {
@@ -21,9 +22,7 @@ void PhysicsWorld::remove(const PhysicsBody& body) {
 }
 
 void PhysicsWorld::clear() {
-    for (auto it = this->bodies_.begin(); it != bodies_.end(); ++it) {
-        this->bodies_.erase(it);
-    }
+    bodies_.clear();
 }
 
 void PhysicsWorld::step(float dt) {
