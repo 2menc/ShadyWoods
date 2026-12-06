@@ -311,8 +311,6 @@ void GuiLayer::draw(Renderer& renderer, InputController& input) {
                 renderer.setLightMarkerRadius(radius);
             ImGui::SeparatorText("First-person navigation");
             ImGui::SliderFloat("Mouse sensitivity", &input.mouseSensitivity, 0.02f, 0.5f, "%.2f deg/px");
-            ImGui::SliderFloat("Walk speed", &input.walkSpeed, 1.0f, 15.0f, "%.1f u/s");
-            ImGui::SliderFloat("Run multiplier", &input.runMultiplier, 1.0f, 4.0f, "x%.1f");
             ImGui::Checkbox("Free camera (fly)", &input.freeCamera);
             if (input.freeCamera) {
                 ImGui::SameLine();
