@@ -28,6 +28,8 @@ public:
     float yawDegrees() const { return yawDegrees_; }
     float scale() const { return scale_; }
 
+    void setPosition(glm::vec3 position, Scene& scene);
+
 protected:
     // Applies position / yaw / scale to the spawned scene Object.
     void applyPlacement(Scene& scene) const;
