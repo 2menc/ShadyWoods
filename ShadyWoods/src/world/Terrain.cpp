@@ -44,5 +44,6 @@ void Terrain::sampleHeights(const PerlinNoise* noise) {
 
 MeshData Terrain::generateMesh() const {
     // TODO: (resolution + 1)^2 vertices, 2 triangles per cell (CCW seen from above).
+
     return MeshData{};
 }

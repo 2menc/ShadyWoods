@@ -79,8 +79,12 @@ bool copyPath(char* dst, std::size_t capacity, const std::string& value) {
 }
 }
 GuiLayer::GuiLayer(GLFWwindow* window, Scene& scene,
-                   const std::array<std::size_t,7>& geometryIds, TextureLibrary& textures)
-    : scene_(scene), textures_(textures), geometryIds_(geometryIds) {
+                   const const GeometryLibrary& geometries, TextureLibrary& textures)
+    : scene_(scene), textures_(textures), 
+        geometryIds_{geometries.cube, geometries.plane, geometries.pyramid,
+                   geometries.sphere, geometries.torus, geometries.cylinder,
+                   geometries.cone} {
+
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     ImGui::StyleColorsDark();

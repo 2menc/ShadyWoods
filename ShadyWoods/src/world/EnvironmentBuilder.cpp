@@ -14,7 +14,9 @@ std::size_t EnvironmentBuilder::createTree(
     std::size_t coneGeometry
 )
 {
+    const std::size_t treeID = scene.addObject("Tree");
 
+    // local parts indexes
 
     return -1;
 }

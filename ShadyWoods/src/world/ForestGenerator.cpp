@@ -13,7 +13,10 @@ std::vector<std::unique_ptr<Tree>> ForestGenerator::generate(const Terrain& terr
     //       skip if density <= threshold or isExcluded();
     //       jitter the position, pick the TreeType, scale from density,
     //       y = terrain.heightAt(x, z), tree->place(...).
-    (void)terrain; (void)densityNoise;
+
+
+
+
     return {};
 }
 
