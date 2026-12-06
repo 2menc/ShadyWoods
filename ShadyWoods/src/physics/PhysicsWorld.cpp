@@ -5,10 +5,11 @@
 void PhysicsWorld::add(PhysicsBody& body) {
     for (auto &b : bodies_) {
         if (&body == b) {
-            this->bodies_.push_back(&body);
             return;
         }
     }
+
+    this->bodies_.push_back(&body);
 }
 
 void PhysicsWorld::remove(const PhysicsBody& body) {
