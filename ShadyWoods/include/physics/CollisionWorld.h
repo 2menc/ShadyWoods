@@ -2,9 +2,10 @@
 
 #include <vector>
 #include <glm/glm.hpp>
+#include <algorithm> 
+#include <cmath>
 
 #include "physics/Colliders.h"
-
 class Collidable;
 
 // Registry of every Collidable in the world and collision queries for
