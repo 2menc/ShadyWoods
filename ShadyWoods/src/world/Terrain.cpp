@@ -72,8 +72,8 @@ MeshData Terrain::generateMesh() const {
     const float half = settings_.size * 0.5f;      // grid centered at the origin
 
     mesh.vertices.reserve(static_cast<std::size_t>(n) * n);
-    for (int i = 0; i < n; i++) {
-        for (int j = 0; j < n; j++) {
+    for (int j = 0; j < n; ++j) {          // rows along Z
+        for (int i = 0; i < n; ++i) {      // columns along X
             Vertex v;
 
             v.position = glm::vec3(
@@ -90,8 +90,8 @@ MeshData Terrain::generateMesh() const {
 
     // indexes: 2 triangles per cell
     mesh.indices.reserve(static_cast<std::size_t>(6) * res * res);
-    for (int i = 0; i < n; i++) {
-        for (int j = 0; j < n; j++) {
+    for (int j = 0; j < res; ++j) {        // cells, not vertices: res per side
+        for (int i = 0; i < res; ++i) {
             const unsigned a = static_cast<unsigned>(j * n + i);   // top-left
             const unsigned b = a + 1;                              // top-right
             const unsigned c = a + static_cast<unsigned>(n);       // bottom-left
