@@ -3,7 +3,6 @@
 #include "physics/PhysicsBody.h"
 
 void PhysicsWorld::add(PhysicsBody& body) {
-    // store &body (ignore duplicates).
     for (auto &b : bodies_) {
         if (&body == b) {
             this->bodies_.push_back(&body);
@@ -13,7 +12,6 @@ void PhysicsWorld::add(PhysicsBody& body) {
 }
 
 void PhysicsWorld::remove(const PhysicsBody& body) {
-    // erase &body from bodies_.
     for (auto it = this->bodies_.begin(); it != bodies_.end(); ++it) {
         if (*it == &body) {
             this->bodies_.erase(it);
@@ -23,15 +21,12 @@ void PhysicsWorld::remove(const PhysicsBody& body) {
 }
 
 void PhysicsWorld::clear() {
-    // remove every registered body.
     for (auto it = this->bodies_.begin(); it != bodies_.end(); ++it) {
         this->bodies_.erase(it);
     }
 }
 
 void PhysicsWorld::step(float dt) {
-    // accumulator_ += dt; 
-    
     this->accumulator_ += dt;
     while (accumulator_ >= dt)
     { 
