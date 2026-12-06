@@ -22,9 +22,7 @@ void PhysicsWorld::remove(const PhysicsBody& body) {
 }
 
 void PhysicsWorld::clear() {
-    for (auto it = this->bodies_.begin(); it != bodies_.end(); ++it) {
-        this->bodies_.erase(it);
-    }
+    bodies_.clear();
 }
 
 void PhysicsWorld::step(float dt) {
