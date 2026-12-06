@@ -9,10 +9,13 @@ World::World() = default;
 World::~World() = default;
 
 void World::build(Scene& scene, const GeometryLibrary& geometries) {
-    // TODO: terrain_.build(scene, &terrainNoise_); player_.spawn(...);
+    // terrain_.build(scene, &terrainNoise_); player_.spawn(...);
     //       collisions_.add(player_); physics_.add(player_);
     //       addEntity(Shed / Table / Fence / Wall ...); regenerateForest(...).
-    (void)scene; (void)geometries;
+
+    terrain_.build(scene, nullptr); // nullptr: flat ground, for now
+    (void)geometries;
+
 }
 
 void World::update(float dt) {

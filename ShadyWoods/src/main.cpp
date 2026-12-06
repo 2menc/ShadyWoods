@@ -21,6 +21,7 @@
 #include "mesh/ObjLoader.h"
 #include "mesh/GeometryLibrary.h"
 #include "input/InputController.h"
+#include "world/World.h"
 
 void setMaterial(    Scene& scene, std::size_t index, const glm::vec3& diffuse, float shine)
 {
@@ -86,6 +87,9 @@ int main() {
 
         EnvironmentBuilder::createScene(scene, geometries.cube, geometries.plane, geometries.sphere,
             geometries.cylinder, textures, roadWidth, roadLength, buildingsPerRow, buildingsPerColumn, buildingSpacing);
+
+        World world;
+        world.build(scene, geometries);
        
         // 4. CAMERA AND LIGHTING.
         // First-person start: eyes at 1.7 units, looking towards -Z
