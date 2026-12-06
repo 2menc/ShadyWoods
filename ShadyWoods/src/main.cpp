@@ -22,6 +22,7 @@
 #include "mesh/GeometryLibrary.h"
 #include "input/InputController.h"
 #include "world/World.h"
+#include "input/PlayerController.h"
 
 void setMaterial(    Scene& scene, std::size_t index, const glm::vec3& diffuse, float shine)
 {
@@ -105,6 +106,7 @@ int main() {
         // camera (mouse look + WASD) in play mode, GUI and object picking in menu mode (TAB).
 
         InputController input;  
+        PlayerController playerController;
 
         // The ViewportManager class manages the four viewports of the project: perspective view, front view, side view, top view.
         ViewportManager viewportManager;
@@ -130,6 +132,19 @@ int main() {
             input.update(window, camera, scene, gui, picker,
                          viewportManager, dt);
 
+            // player and walking
+            Player& player = world.player();
+            if (!input.menuMode() && !input.freeCamera)
+                playerController.update(window, camera, player, -world.physics().gravity.y, dt);
+            else
+                player.setMoveVelocity(glm::vec2(0.0f));
+
+            ///
+            world.update(dt);   // physics: gravity, ground
+            ///
+
+            // The camera stays in the player's eyes, except in fly mode.
+            if (!input.freeCamera) PlayerController::syncCamera(camera, player);
             // Menu mode: settings panel. Play mode: crosshair and hint only.
             if (input.menuMode()) gui.draw(renderer, input);
             else                  gui.drawPlayHud();
