@@ -8,7 +8,6 @@ void CollisionWorld::add(Collidable& collidable) {
             return;
         }
     }
-
     collidables_.push_back(&collidable);
 }
 
