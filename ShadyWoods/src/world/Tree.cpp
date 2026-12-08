@@ -7,13 +7,53 @@
 Tree::Tree(TreeType type) : StaticProp("Tree"), type_(type) {}
 
 void Tree::spawn(Scene& scene, const GeometryLibrary& geometries) {
-    // TODO: sceneObject_ = EnvironmentBuilder::createTree(scene, geometries.cylinder,
-    //       geometries.sphere, geometries.cone) (one variant per type_),
-    //       store trunkPart_, then applyPlacement(scene) and updateCollider(scene).
-    (void)scene; (void)geometries;
+    this->sceneObject_ = EnvironmentBuilder::createTree(scene, geometries.cylinder,
+        geometries.sphere, geometries.cone);
+
+    const std::size_t trunkPart = scene.addPart(this->sceneObject_, geometries.cylinder, "Trunk");
+    const std::size_t leavesPart = scene.addPart(this->sceneObject_, geometries.sphere, "Leaves");
+
+    Instance& trunk = scene.object(sceneObject_).instances[trunkPart];
+    Instance& leaves = scene.object(sceneObject_).instances[leavesPart];
+
+    trunk.setTRS(
+        glm::vec3(0.0f, 1.0f, 0.0f),
+        glm::vec3(0.0f),
+        glm::vec3(1.0f, 2.0f, 1.0f)
+    );
+    trunk.color = glm::vec3(0.9f, 0.5f, 0.7f);
+    trunk.useUniformColor = true;
+
+    leaves.setTRS(
+        glm::vec3(0.0f, 3.0f, 0.0f),
+        glm::vec3(0.0f),
+        glm::vec3(2.5f, 2.5f, 2.5f)
+    );
+    leaves.color = glm::vec3(0.35f, 0.9f, 0.1f);
+    leaves.useUniformColor = true;
+
+    Object& obj = scene.object(sceneObject_);
+    obj.selectable = true;
+    obj.visible = true;
+
+    this->trunkPart_ = trunkPart;
+    applyPlacement(scene);
+    this->updateCollider(scene);
+    
 }
 
 void Tree::updateCollider(const Scene& scene) {
-    // TODO: box of the trunk Instance only (trunkPart_) in world space.
-    (void)scene;
+    const Instance& trunk = scene.object(sceneObject_).instances[trunkPart_];
+
+    const Geometry& trunkGeometry = scene.geometry(trunk.geometryIndex);
+
+    // box
+    AABB localBox;
+    localBox.max = trunkGeometry.boundsMax();
+    localBox.min = trunkGeometry.boundsMin();
+
+
+    glm::mat4 matrix = scene.worldMatrix(sceneObject_, trunk);
+    collider_.box = AABB::fromTransformedBox(localBox, matrix);
+
 }
