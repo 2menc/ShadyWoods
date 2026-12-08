@@ -19,8 +19,7 @@ void StaticProp::updateCollider(const Scene& scene) {
 }
 
 void StaticProp::applyPlacement(Scene& scene) const {
-    // TODO: scene.object(sceneObject_).setTRS(position_, (0, yaw, 0), vec3(scale_)).
-    (void)scene;
+    scene.object(sceneObject_).setTRS(position_, glm::vec3(0.0f, yawDegrees_, 0.0f), glm::vec3(scale_));
 }
 
 void StaticProp::setPosition(glm::vec3 position, Scene& scene) {
