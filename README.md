@@ -1,6 +1,6 @@
 # ShadyWoods 🌲
 
-> **University Project** developed for the **Computer Graphics** course.
+> **University Project** developed for the **Computer Graphics** course @ UNIBO.
 
 **ShadyWoods** is an interactive 3D world and rendering engine built in **C++** and **OpenGL**. The project implements a modular graphics pipeline from scratch, combining custom GLSL shaders, procedural world generation, 3D model loading, collision detection, and real-time debug/UI controls.
 
