@@ -19,7 +19,7 @@ std::vector<std::unique_ptr<Tree>> ForestGenerator::generate(const Terrain& terr
     for (int j = -terrain.settings().size / 2; j < terrain.settings().size/2; j+=s.cellSize) {
         for (int i = -terrain.settings().size / 2; i < terrain.settings().size/2; i+=s.cellSize) {
             
-            float density = densityNoise.fbm(i * s.frequency, j * s.frequency, s.octaves);
+            float density = densityNoise.fbm((i + 123.4f) * s.frequency, (j + 567.8f) * s.frequency, s.octaves);
             if (density <= s.threshold || isExcluded(glm::vec2(i, j))) continue;
 
             const float biome = densityNoise.fbm((i + 1000.0f) * s.biomeFrequency,
