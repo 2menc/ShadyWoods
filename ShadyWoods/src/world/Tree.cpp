@@ -43,10 +43,9 @@ void Tree::spawn(Scene& scene, const GeometryLibrary& geometries) {
         Instance& trunk = scene.object(sceneObject_).instances[trunkPart];
 
         trunk.setTRS(
-            glm::vec3(0.0f, 3.0f, 0.0f),
+            glm::vec3(0.0f, 2.0f, 0.0f),
             glm::vec3(0.0f),
-            glm::vec3(1.0f, 3.0f, 1.0f)
-        );
+            glm::vec3(0.3f, 2.0f, 0.3f));
         trunk.color = glm::vec3(0.9f, 0.5f, 0.7f);
         trunk.useUniformColor = true;
 
@@ -55,12 +54,13 @@ void Tree::spawn(Scene& scene, const GeometryLibrary& geometries) {
             const std::size_t leavesPart = scene.addPart(sceneObject_, geometries.cone, "Leaves");
             Instance& leaves = scene.object(sceneObject_).instances[leavesPart];
 
-            const float size = 1.6f - 0.3f * k;
+            const float radius = 2.4f - 0.5f * k;      // narrower for each layer
+            const float halfHeight = 1.2f - 0.1f * k;  // never 0
+            const float base = 1.5f + 1.4f * k;        // where the cone base sits
             leaves.setTRS(
-                glm::vec3(0.0f, 2.5f + 0.8f * k, 0.0f),
+                glm::vec3(0.0f, base + halfHeight, 0.0f),
                 glm::vec3(0.0f),
-                glm::vec3(size, 0.8f, size));
-            leaves.color = glm::vec3(0.10f, 0.35f, 0.15f);
+                glm::vec3(radius, halfHeight, radius));            leaves.color = glm::vec3(0.10f, 0.35f, 0.15f);
             leaves.useUniformColor = true;
         }
         break;
