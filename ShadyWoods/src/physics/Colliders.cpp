@@ -31,7 +31,7 @@ AABB CylinderCollider::bounds() const {
     const glm::vec3 min = base - glm::vec3(radius, 0.0f, radius);
     const glm::vec3 max = base + glm::vec3(radius, height, radius);
 
-    const AABB aabb = AABB{ min, max };
+    return AABB{ min, max };
 }
 
 namespace Collision {
