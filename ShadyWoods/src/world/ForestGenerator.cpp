@@ -1,5 +1,9 @@
 #include "world/ForestGenerator.h"
 
+#include <random>
+#include <algorithm>
+#include <glm/glm.hpp>
+
 #include "world/Tree.h"
 #include "world/Terrain.h"
 #include "procedural/PerlinNoise.h"
@@ -8,16 +12,35 @@ ForestGenerator::ForestGenerator(const ForestSettings& settings) : settings_(set
 
 std::vector<std::unique_ptr<Tree>> ForestGenerator::generate(const Terrain& terrain,
                                                              const PerlinNoise& densityNoise) const {
-    // TODO: for each cell of the terrain grid:
-    //       density = densityNoise.fbm(x * frequency, z * frequency, octaves);
-    //       skip if density <= threshold or isExcluded();
-    //       jitter the position, pick the TreeType, scale from density,
-    //       y = terrain.heightAt(x, z), tree->place(...).
 
+    std::vector<std::unique_ptr<Tree>> trees;
+    const ForestSettings& s  = settings_;
 
+    for (int j = -terrain.settings().size / 2; j < terrain.settings().size/2; j+=s.cellSize) {
+        for (int i = -terrain.settings().size / 2; i < terrain.settings().size/2; i+=s.cellSize) {
+            
+            float density = densityNoise.fbm(i * s.frequency, j * s.frequency, s.octaves);
+            if (density <= s.threshold || isExcluded(glm::vec2(i, j))) continue;
 
+            const float biome = densityNoise.fbm((i + 1000.0f) * s.biomeFrequency,
+                (j + 1000.0f) * s.biomeFrequency, 2);
 
-    return {};
+            TreeType treeType = TreeType::Round;
+            if (biome < s.deadBelow) {
+                treeType = TreeType::Dead;
+            } else if (biome > s.pineAbove) {
+                treeType = TreeType::Pine;
+            }
+
+            glm::vec3 newPosition(glm::vec3(i, terrain.heightAt(i, j), j));
+
+            auto tree = std::make_unique<Tree>(treeType);
+            tree->place(newPosition);
+            trees.push_back(std::move(tree));
+        }
+    }
+    std::cout << "LOG: loaded " << trees.size() << " trees\n";
+    return trees;
 }
 
 void ForestGenerator::addExclusionZone(const glm::vec2& center, float radius) {
