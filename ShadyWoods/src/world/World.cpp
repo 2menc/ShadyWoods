@@ -18,7 +18,11 @@ void World::build(Scene& scene, const GeometryLibrary& geometries) {
     physics_.add(player_);
     
     // entities
+    auto tree = std::make_unique<Tree>(TreeType::Round);
+    tree->place(glm::vec3(3.0f, 0.0f, 38.0f), 30.0f, 1.0f);
+    addEntity(std::move(tree), scene, geometries);
 
+    //////
     regenerateForest(scene, geometries);
 }
 
