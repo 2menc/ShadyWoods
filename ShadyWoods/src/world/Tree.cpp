@@ -25,7 +25,7 @@ void Tree::spawn(Scene& scene, const GeometryLibrary& geometries) {
             glm::vec3(0.0f),
             glm::vec3(1.0f, 3.0f, 1.0f)
         );
-        trunk.color = glm::vec3(0.9f, 0.5f, 0.7f);
+        trunk.color = aliveTrunkColor;
         trunk.useUniformColor = true;
 
         leaves.setTRS(
@@ -33,7 +33,7 @@ void Tree::spawn(Scene& scene, const GeometryLibrary& geometries) {
             glm::vec3(0.0f),
             glm::vec3(2.5f, 2.5f, 2.5f)
         );
-        leaves.color = glm::vec3(0.35f, 0.9f, 0.1f);
+        leaves.color = leavesColor;
         leaves.useUniformColor = true;
         break;
     }
@@ -46,7 +46,7 @@ void Tree::spawn(Scene& scene, const GeometryLibrary& geometries) {
             glm::vec3(0.0f, 2.0f, 0.0f),
             glm::vec3(0.0f),
             glm::vec3(0.3f, 2.0f, 0.3f));
-        trunk.color = glm::vec3(0.9f, 0.5f, 0.7f);
+        trunk.color = aliveTrunkColor;
         trunk.useUniformColor = true;
 
         // leaves
@@ -60,9 +60,33 @@ void Tree::spawn(Scene& scene, const GeometryLibrary& geometries) {
             leaves.setTRS(
                 glm::vec3(0.0f, base + halfHeight, 0.0f),
                 glm::vec3(0.0f),
-                glm::vec3(radius, halfHeight, radius));            leaves.color = glm::vec3(0.10f, 0.35f, 0.15f);
+                glm::vec3(radius, halfHeight, radius));            
+            leaves.color = pineLeavesColor;
             leaves.useUniformColor = true;
         }
+        break;
+    }
+    case TreeType::Dead: {
+        // trunk
+        trunkPart = scene.addPart(sceneObject_, geometries.cone, "Trunk");
+        Instance& trunk = scene.object(sceneObject_).instances[trunkPart_];
+        
+        trunk.setTRS(
+            glm::vec3(0.0f, 3.0f, 0.0f),
+            glm::vec3(0.0f),
+            glm::vec3(-0.6f, 2.0f, -0.52f)
+        );
+        trunk.color = deadTrunkColor;
+        trunk.useUniformColor = true;
+
+        const std::size_t branchPart = scene.addPart(sceneObject_, geometries.cone, "Branch1");
+        Instance& branch = scene.object(sceneObject_).instances[branchPart];
+        branch.setTRS(
+            glm::vec3(0.2f, 2.5f, 0.0f),
+            glm::vec3(4.0f, 0.f, 2.0f),
+            glm::vec3(-0.4f, 3.0f, -0.5f)
+        );
+
         break;
     }
     default:
