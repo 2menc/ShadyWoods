@@ -12,8 +12,8 @@ void Tree::spawn(Scene& scene, const GeometryLibrary& geometries) {
 
     std::size_t trunkPart;
 
-    switch (type_)
-    {case TreeType::Round: {
+    switch (type_) {
+    case TreeType::Round: {
         trunkPart = scene.addPart(this->sceneObject_, geometries.cylinder, "Trunk");
         const std::size_t leavesPart = scene.addPart(this->sceneObject_, geometries.sphere, "Leaves");
 
@@ -25,7 +25,7 @@ void Tree::spawn(Scene& scene, const GeometryLibrary& geometries) {
             glm::vec3(0.0f),
             glm::vec3(1.0f, 3.0f, 1.0f)
         );
-        trunk.color = glm::vec3(0.9f, 0.5f, 0.7f);
+        trunk.color = aliveTrunkColor;
         trunk.useUniformColor = true;
 
         leaves.setTRS(
@@ -33,9 +33,61 @@ void Tree::spawn(Scene& scene, const GeometryLibrary& geometries) {
             glm::vec3(0.0f),
             glm::vec3(2.5f, 2.5f, 2.5f)
         );
-        leaves.color = glm::vec3(0.35f, 0.9f, 0.1f);
+        leaves.color = leavesColor;
         leaves.useUniformColor = true;
-    break;
+        break;
+    }
+    case TreeType::Pine: {
+        // trunk
+        trunkPart = scene.addPart(this->sceneObject_, geometries.cylinder, "Trunk");
+        Instance& trunk = scene.object(sceneObject_).instances[trunkPart];
+
+        trunk.setTRS(
+            glm::vec3(0.0f, 2.0f, 0.0f),
+            glm::vec3(0.0f),
+            glm::vec3(0.3f, 2.0f, 0.3f));
+        trunk.color = aliveTrunkColor;
+        trunk.useUniformColor = true;
+
+        // leaves
+        for (int k = 0; k < 4; k++) {
+            const std::size_t leavesPart = scene.addPart(sceneObject_, geometries.cone, "Leaves");
+            Instance& leaves = scene.object(sceneObject_).instances[leavesPart];
+
+            const float radius = 2.4f - 0.5f * k;      // narrower for each layer
+            const float halfHeight = 1.2f - 0.1f * k;  // never 0
+            const float base = 1.5f + 1.4f * k;        // where the cone base sits
+            leaves.setTRS(
+                glm::vec3(0.0f, base + halfHeight, 0.0f),
+                glm::vec3(0.0f),
+                glm::vec3(radius, halfHeight, radius));            
+            leaves.color = pineLeavesColor;
+            leaves.useUniformColor = true;
+        }
+        break;
+    }
+    case TreeType::Dead: {
+        // trunk
+        trunkPart = scene.addPart(sceneObject_, geometries.cone, "Trunk");
+        Instance& trunk = scene.object(sceneObject_).instances[trunkPart_];
+        
+        trunk.setTRS(
+            glm::vec3(0.0f, 3.0f, 0.0f),
+            glm::vec3(0.0f),
+            glm::vec3(-0.6f, 2.0f, -0.52f)
+        );
+        trunk.color = deadTrunkColor;
+        trunk.useUniformColor = true;
+
+        const std::size_t branchPart = scene.addPart(sceneObject_, geometries.cone, "Branch1");
+        Instance& branch = scene.object(sceneObject_).instances[branchPart];
+        branch.setTRS(
+            glm::vec3(0.2f, 2.5f, 0.0f),
+            glm::vec3(4.0f, 0.f, 2.0f),
+            glm::vec3(-0.4f, 3.0f, -0.5f)
+        );
+
+        break;
     }
     default:
         trunkPart = scene.addPart(this->sceneObject_, geometries.cylinder, "Trunk");    // defaul trunk
@@ -49,7 +101,7 @@ void Tree::spawn(Scene& scene, const GeometryLibrary& geometries) {
     this->trunkPart_ = trunkPart;
     applyPlacement(scene);
     this->updateCollider(scene);
-    
+
 }
 
 void Tree::updateCollider(const Scene& scene) {

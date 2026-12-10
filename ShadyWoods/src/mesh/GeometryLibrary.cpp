@@ -4,9 +4,6 @@
 #include "mesh/ShapeGenerator.h"
 
 GeometryLibrary GeometryLibrary::createDefault(Scene& scene) {
-    // TODO: library.cube = scene.addGeometry(ShapeGenerator::cube()); ... for
-    //       every primitive (code currently in main.cpp).
-
     std::size_t cubeGeometry = scene.addGeometry(ShapeGenerator::cube());
     std::size_t planeGeometry = scene.addGeometry(ShapeGenerator::plane());
     std::size_t pyramidGeometry = scene.addGeometry(ShapeGenerator::pyramid());

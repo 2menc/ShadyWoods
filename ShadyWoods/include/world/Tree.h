@@ -23,4 +23,9 @@ public:
 private:
     TreeType type_;
     std::size_t trunkPart_ = 0;   // local index of the trunk Instance
+
+    const glm::vec3 aliveTrunkColor = glm::vec3(0.9f, 0.42f, 0.6f);
+    const glm::vec3 deadTrunkColor = glm::vec3(0.75f, 0.38f, 0.6f);
+    const glm::vec3 leavesColor = glm::vec3(0.10f, 0.45f, 0.1f);
+    const glm::vec3 pineLeavesColor = glm::vec3(0.10f, 0.35f, 0.15f);
 };

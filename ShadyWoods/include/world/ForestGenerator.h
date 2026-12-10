@@ -12,17 +12,17 @@ class PerlinNoise;
 // Parameters of the tree distribution; editable from the GUI in real time.
 struct ForestSettings {
     std::uint32_t seed = 1337;   // seed of the density noise
-    float frequency = 0.05f;     // density noise frequency (about 1 / patch size)
+    float frequency = 0.04f;     // density noise frequency (about 1 / patch size)
     int octaves = 3;
-    float threshold = 0.2f;      // a tree is placed where density > threshold
-    float cellSize = 5.5f;       // grid cell side: at most one tree per cell
+    float threshold = 0.0f;      // a tree is placed where density > threshold
+    float cellSize = 5.0f;       // grid cell side: at most one tree per cell
     float jitter = 0.8f;         // random offset inside the cell (0..1 of the cell)
     float minScale = 0.8f;
     float maxScale = 1.4f;
     bool autoRegenerate = false; // regenerate on every slider change
     float biomeFrequency = 0.01f;  // low frequency = large areas of the same tree type
     float deadBelow = -0.2f;       // biome < deadBelow -> Dead trees
-    float pineAbove = 0.3f;        // biome > pineAbove -> Pines, otherwise Round trees
+    float pineAbove = 0.0f;        // biome > pineAbove -> Pines, otherwise Round trees
 };
 
 // Decides WHERE trees grow: Perlin density on a grid of cells, random

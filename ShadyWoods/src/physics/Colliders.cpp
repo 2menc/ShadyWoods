@@ -43,11 +43,11 @@ glm::vec2 closestPointXZ(const AABB& box, const glm::vec2& point) {
 }
 
 bool intersects(const CylinderCollider& cylinder, const BoxCollider& box) {
-    (void)cylinder; (void)box;
-    return false;
-
     const glm::vec2 cyl(cylinder.base.y, cylinder.base.y + cylinder.height);
     const glm::vec2 b(box.box.min.y, box.box.max.y);
+
+    // height check: if one is completely above the other, they cannot touch.
+    if (cyl.x > b.y || b.x > cyl.y) return false;
 
     const glm::vec2 center(cylinder.base.x, cylinder.base.z);       // player seen from above
     const glm::vec2 closest = Collision::closestPointXZ(box.box, center);
@@ -83,9 +83,10 @@ bool intersects(const Collider& a, const Collider& b) {
         );
     }
     else if (aBox && !bBox) {
+        // There is not a (box, cylinder) version
         return intersects(
-            static_cast<const BoxCollider&>(a),
-            static_cast<const CylinderCollider&>(b)
+            static_cast<const CylinderCollider&>(b),
+            static_cast<const BoxCollider&>(a)
         );
     }
     else {

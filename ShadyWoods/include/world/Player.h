@@ -59,6 +59,8 @@ private:
     // Moves the collider to the current position and size.
     void syncCollider();
 
+    glm::vec3 previousPosition_{ 0.0f };
+
     CylinderCollider collider_;
     glm::vec3 spawnFeet_{0.0f};
     glm::vec2 moveVelocity_{0.0f};

@@ -45,6 +45,8 @@ public:
     void regenerateTerrain(Scene& scene);
     void regenerateForest(Scene& scene, const GeometryLibrary& geometries);
 
+    void teleportPlayer(const glm::vec3& feet);
+
     Player& player() { return player_; }
     Terrain& terrain() { return terrain_; }
     CollisionWorld& collisions() { return collisions_; }

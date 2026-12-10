@@ -22,7 +22,9 @@ void World::build(Scene& scene, const GeometryLibrary& geometries) {
     tree->place(glm::vec3(3.0f, 0.0f, 38.0f), 30.0f, 1.0f);
     addEntity(std::move(tree), scene, geometries);
 
-    //////
+    //////    
+    std::random_device device;
+    forest_.settings().seed = device();
     regenerateForest(scene, geometries);
 }
 
@@ -73,6 +75,7 @@ void World::regenerateTerrain(Scene& scene) {
 
 void World::regenerateForest(Scene& scene, const GeometryLibrary& geometries) {
     clearForest(scene);
+    forestNoise_.reseed(forest_.settings().seed);
 
     std::vector<std::unique_ptr<Tree>> trees = forest_.generate(terrain_, forestNoise_);
     for (auto& t : trees) {
@@ -97,4 +100,13 @@ void World::clearForest(Scene& scene) {
         }), entities_.end());
 
     trees_.clear();
+}
+
+void World::teleportPlayer(const glm::vec3& feet) {
+    player_.setPosition(feet);
+    player_.setVelocity(glm::vec3(0.0f));   // it just starts falling
+
+    // If the camera was inside a trunk, step out of it (push out)
+    const CylinderCollider shape(feet, player_.settings.radius, player_.settings.height);
+    player_.setPosition(collisions_.pushOut(shape, &player_));
 }
