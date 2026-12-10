@@ -13,9 +13,32 @@ void StaticProp::place(const glm::vec3& position, float yawDegrees, float scale)
 }
 
 void StaticProp::updateCollider(const Scene& scene) {
-    // TODO: union of AABB::fromTransformedBox(geometry bounds, worldMatrix)
-    //       for every visible part of sceneObject_.
-    (void)scene;
+    AABB combined;  // accumulator
+    bool first = true;  // the first box gets copied as it is
+
+    for (const auto& part : scene.object(sceneObject_).instances) {
+        if (!part.visible) continue;
+
+        const Geometry& geometry = scene.geometry(part.geometryIndex);
+
+        AABB localBounds;
+        localBounds.max = geometry.boundsMax();
+        localBounds.min = geometry.boundsMin();        
+
+        AABB worldBox = AABB::fromTransformedBox(localBounds, scene.worldMatrix(sceneObject_, part));
+        
+        if (first) {
+            combined = worldBox;
+            first = false;
+        }
+        else {
+            combined.min = glm::min(combined.min, worldBox.min);
+            combined.max = glm::min(combined.max, worldBox.max);
+        }
+    }
+    if (first) {
+        collider_.box = combined;
+    }
 }
 
 void StaticProp::applyPlacement(Scene& scene) const {
