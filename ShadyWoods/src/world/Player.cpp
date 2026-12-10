@@ -33,7 +33,8 @@ void Player::spawn(Scene& scene, const GeometryLibrary& geometries) {
 }
 
 void Player::update(float dt) {
-    (void)dt;
+    previousPosition_ = position_;
+
     velocity_.x = moveVelocity_.x;
     velocity_.z = moveVelocity_.y;  
 }
@@ -52,12 +53,21 @@ void Player::jump(float gravityMagnitude) {
 void Player::resolveContacts(const Terrain& terrain, CollisionWorld& world) {
     onGround_ = false;
 
+    glm::vec3 delta = position_ - previousPosition_;
+    delta.y = 0.0f;
+    const CylinderCollider start(
+        glm::vec3(previousPosition_.x, position_.y, previousPosition_.z),
+        settings.radius, settings.height);
+    position_ = world.resolveMovement(*this, start, delta);
+
     const float currentTerrainHeight = terrain.heightAt(position_.x, position_.z);
     if (this->position_.y < currentTerrainHeight) {
         this->position_.y = currentTerrainHeight;
         this->velocity_.y = 0.0f;
         this->onGround_ = true;
     }
+
+    this->syncCollider();
 }
 
 void Player::respawn() {

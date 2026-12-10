@@ -83,9 +83,10 @@ bool intersects(const Collider& a, const Collider& b) {
         );
     }
     else if (aBox && !bBox) {
+        // There is not a (box, cylinder) version
         return intersects(
-            static_cast<const BoxCollider&>(a),
-            static_cast<const CylinderCollider&>(b)
+            static_cast<const CylinderCollider&>(b),
+            static_cast<const BoxCollider&>(a)
         );
     }
     else {
