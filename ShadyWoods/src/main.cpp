@@ -111,7 +111,10 @@ int main() {
         // The ViewportManager class manages the four viewports of the project: perspective view, front view, side view, top view.
         ViewportManager viewportManager;
         
-        double lastTime = glfwGetTime();
+        int frameCount = 0;
+        double fpsTimer = glfwGetTime();
+
+        double lastTime = fpsTimer;
 
         srand(time(NULL));  // for props 
 
@@ -119,6 +122,18 @@ int main() {
         bool wasFreeCamera = false;   // fly mode state in the previous frame
         while (!glfwWindowShouldClose(window)) {
             double time = glfwGetTime();
+
+            // FPS counter in the window title, refreshed once per second.
+            frameCount++;
+            const double elapsed = time - fpsTimer;
+            if (elapsed >= 1.0) {
+                const double fps = frameCount / elapsed;
+                const std::string title = "ShadyWoods | " + std::to_string(static_cast<int>(fps)) + " FPS";
+                glfwSetWindowTitle(window, title.c_str());
+                frameCount = 0;
+                fpsTimer = time;
+            }
+
             float dt = std::min(float(time-lastTime),0.05f);
             lastTime = time;
             glfwPollEvents();
