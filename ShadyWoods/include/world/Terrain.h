@@ -11,7 +11,7 @@ class PerlinNoise;
 
 // Parameters that shape the terrain; editable from the GUI.
 struct TerrainSettings {
-    float size = 200.0f;      // side length in world units (square centered at the origin)
+    float size = 100.0f;      // side length in world units (square centered at the origin)
     int resolution = 100;     // cells per side: (resolution + 1)^2 vertices
     float amplitude = 0.0f;   // maximum hill height; 0 = flat ground
     float frequency = 0.02f;  // noise frequency (about 1 / hill width)
