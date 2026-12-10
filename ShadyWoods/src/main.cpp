@@ -116,6 +116,7 @@ int main() {
         srand(time(NULL));  // for props 
 
         // 5. RENDER LOOP.
+        bool wasFreeCamera = false;   // fly mode state in the previous frame
         while (!glfwWindowShouldClose(window)) {
             double time = glfwGetTime();
             float dt = std::min(float(time-lastTime),0.05f);
@@ -132,6 +133,13 @@ int main() {
             input.update(window, camera, scene, gui, picker,
                          viewportManager, dt);
 
+            // Fly mode just turned off: the player starts from where the camera is.
+            if (wasFreeCamera && !input.freeCamera) {
+                const float eyeHeight = world.player().settings.eyeHeight;
+                world.teleportPlayer(camera.position - glm::vec3(0.0f, eyeHeight, 0.0f));
+            }
+
+            wasFreeCamera = input.freeCamera;
             // player and walking
             Player& player = world.player();
             if (!input.menuMode() && !input.freeCamera)
