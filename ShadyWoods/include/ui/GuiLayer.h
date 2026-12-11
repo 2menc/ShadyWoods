@@ -9,6 +9,7 @@
 struct GLFWwindow;
 class Renderer;
 class InputController;
+class Moon;
 
 // Simplified GUI: always selects an Object, never other hierarchy levels.
 class GuiLayer {
@@ -18,7 +19,7 @@ public:
     ~GuiLayer();
     void beginFrame();
     // Settings panel, shown only in menu mode (TAB).
-    void draw(Renderer& renderer, InputController& input);
+    void draw(Renderer& renderer, InputController& input, Moon& moon);
     // Play-mode overlay: crosshair and a short hint, no interactive widgets.
     void drawPlayHud() const;
     void render();

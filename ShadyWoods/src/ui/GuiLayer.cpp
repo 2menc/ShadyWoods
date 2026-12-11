@@ -1,6 +1,7 @@
 #include "ui/GuiLayer.h"
 #include "rendering/Renderer.h"
 #include "input/InputController.h"
+#include "world/Moon.h"
 #include "mesh/ObjLoader.h"
 #include "rendering/Texture2D.h"
 #include <GLFW/glfw3.h>
@@ -293,7 +294,7 @@ void GuiLayer::drawMaterials() {
         for (auto& other : obj.instances) other.material=m;
     }
 }
-void GuiLayer::draw(Renderer& renderer, InputController& input) {
+void GuiLayer::draw(Renderer& renderer, InputController& input, Moon& moon) {
     ImGui::SetNextWindowSize(ImVec2(435,700),ImGuiCond_FirstUseEver);
     ImGui::Begin("3D Scene - Objects and Instances");
     if (ImGui::BeginTabBar("Panels")) {
@@ -305,14 +306,11 @@ void GuiLayer::draw(Renderer& renderer, InputController& input) {
             if (ImGui::SliderFloat("Anchor size (pixels)", &anchorPixels, 3.0f, 35.0f, "%.0f"))
                 renderer.setAnchorSizePixels(anchorPixels);
             ImGui::Checkbox("Skybox",&showCubemap_);
-            ImGui::SeparatorText("Light");
-            glm::vec3 p=renderer.lightPosition();
-            if (ImGui::DragFloat3("Light position",&p.x,0.1f)) renderer.setLightPosition(p);
-            bool marker=renderer.showLightMarker();
-            if (ImGui::Checkbox("Show marker",&marker)) renderer.setShowLightMarker(marker);
-            float radius=renderer.lightMarkerRadius();
-            if (ImGui::SliderFloat("Marker radius",&radius,0.05f,1.5f))
-                renderer.setLightMarkerRadius(radius);
+            ImGui::SeparatorText("Moon");
+            // Moves both the visible disc and its light (a zero vector has no direction).
+            glm::vec3 d = moon.direction;
+            if (ImGui::DragFloat3("Moon direction", &d.x, 0.01f) && glm::length(d) > 0.001f)
+                moon.direction = d;
             ImGui::SeparatorText("First-person navigation");
             ImGui::SliderFloat("Mouse sensitivity", &input.mouseSensitivity, 0.02f, 0.5f, "%.2f deg/px");
             ImGui::Checkbox("Free camera (fly)", &input.freeCamera);

@@ -203,6 +203,9 @@
     <ClCompile Include="src\core\Application.cpp">
       <Filter>Source Files\core</Filter>
     </ClCompile>
+    <ClCompile Include="src\world\Moon.cpp">
+      <Filter>Source Files\world</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Dependencies\Resources" />
@@ -687,6 +690,9 @@
     </ClInclude>
     <ClInclude Include="include\core\Application.h">
       <Filter>Header Files\core</Filter>
+    </ClInclude>
+    <ClInclude Include="include\world\Moon.h">
+      <Filter>Header Files\world</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

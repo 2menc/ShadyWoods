@@ -15,12 +15,6 @@ public:
         std::size_t sphereGeometry,
         std::size_t coneGeometry
     );
-    static std::size_t createRoad(
-        Scene& scene,
-        std::size_t cubeGeometry,
-        float width,
-        float length
-    );
 
     static std::size_t createFence(
         Scene& scene,
@@ -38,6 +32,11 @@ public:
         Scene& scene,
         std::size_t planeGeometry,
         float size
+    );
+
+    static std::size_t createMoon(
+        Scene& scene,
+        std::size_t sphereGeometry
     );
 
     static void createScene(Scene& scene, std::size_t cubeGeometry, std::size_t planeGeometry,
