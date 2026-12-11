@@ -15,7 +15,6 @@ void Renderer::draw(const Scene& scene, const Camera& camera, float aspect,
     shader_.setMatrix("uView", camera.view());
     shader_.setMatrix("uProjection", projection);
     shader_.setVec3("uCameraPosition", camera.position);
-    shader_.setVec3("uLightPosition", lightPosition_);
     shader_.setInt("uDiffuseTexture", 0);
     glPolygonMode(GL_FRONT_AND_BACK, wireframe ? GL_LINE : GL_FILL);
     for (std::size_t o=0; o<scene.objectCount(); ++o) {
@@ -77,23 +76,6 @@ void Renderer::draw(const Scene& scene, const Camera& camera, float aspect,
     }
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
-    if (showLightMarker_) {
-        glm::mat4 marker(1.0f);
-        marker = glm::translate(marker, lightPosition_);
-        marker = glm::scale(marker, glm::vec3(lightMarkerRadius_));
-        shader_.setMatrix("uModel", marker);
-        shader_.setVec3("uObjectColor", glm::vec3(1.0f,0.95f,0.12f));
-        shader_.setVec3("uDiffuseColor", glm::vec3(1.0f));
-        shader_.setVec3("uSpecularColor", glm::vec3(0.0f));
-        shader_.setFloat("uShininess", 1.0f);
-        shader_.setInt("uUseUniformColor", 1);
-        shader_.setInt("uUseTexture", 0);
-        shader_.setInt("uLighting", 0);
-        shader_.setInt("uShadingMode", 2);
-        glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, 0);
-        lightMarker_.draw();
-    }
     if (!showAnchor) return;
 
     const GLboolean depthTest = glIsEnabled(GL_DEPTH_TEST);

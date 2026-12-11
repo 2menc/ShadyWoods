@@ -23,6 +23,7 @@
 #include "input/InputController.h"
 #include "world/World.h"
 #include "input/PlayerController.h"
+#include "rendering/LightingSystem.h"
 
 void setMaterial(    Scene& scene, std::size_t index, const glm::vec3& diffuse, float shine)
 {
@@ -91,15 +92,36 @@ int main() {
 
         World world;
         world.build(scene, geometries);
-       
+
+        // LIGHTS
+        LightingSystem lighting;
+        lighting.ambientIntensity = 0.04f;   // almost black where no light reaches
+
+        Light moon;
+        moon.name = "Moon";
+        moon.type = LightType::Directional;
+        moon.direction = world.moon().direction;   // same direction as the visible disc
+        moon.color = glm::vec3(0.55f, 0.65f, 0.90f);    
+        moon.intensity = 0.2f;
+        const std::size_t moonLight = lighting.addLight(moon);
+
+        Light lantern;
+        lantern.name = "Lantern";
+        lantern.type = LightType::Point;
+        lantern.color = glm::vec3(1.0f, 0.75f, 0.45f);   
+        lantern.intensity = 1.5f;
+        lantern.constant = 1.0f;
+        lantern.linear = 0.22f;
+        lantern.quadratic = 0.20f;
+        lantern.followsCamera = true;
+        lighting.addLight(lantern);
+
         // 4. CAMERA AND LIGHTING.
         // First-person start: eyes at 1.7 units, looking towards -Z
         // (yaw = -90 degrees), level with the horizon (pitch = 0).
         camera.setFirstPerson(glm::vec3(0.0f, 1.7f, 45.0f), -90.0f, 0.0f);
         camera.fovDegrees = 90.0f;
 
-        renderer.setLightPosition(glm::vec3(0.0f, 30.0f, 30.0f));
-        
         GuiLayer gui(window, scene, geometries, textures);
         
         // The InputController class handles the user's interaction: first-person
@@ -169,8 +191,16 @@ int main() {
             // The camera stays in the player's eyes, except in fly mode.
             if (!input.freeCamera) PlayerController::syncCamera(camera, player);
             // Menu mode: settings panel. Play mode: crosshair and hint only.
-            if (input.menuMode()) gui.draw(renderer, input);
+            if (input.menuMode()) gui.draw(renderer, input, world.moon());
             else                  gui.drawPlayHud();
+
+            // The moon disc follows the camera and its light follows the disc
+            // (the GUI may have changed the moon direction this frame).
+            world.moon().followCamera(scene, camera.position);
+            lighting.light(moonLight).direction = world.moon().direction;
+
+            lighting.updateFollowers(camera);
+            lighting.upload(shader);
 
             // The clickable radius follows the visible diameter of the anchor.
             picker.setAnchorPickRadiusPixels(renderer.anchorSizePixels() * 0.5f + 2.0f);

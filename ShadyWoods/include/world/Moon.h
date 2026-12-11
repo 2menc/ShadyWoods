@@ -1,6 +1,6 @@
 #pragma once
 #include "world/Entity.h"
-#include "rendering/Light.h"
+#include <glm/glm.hpp>
 
 class Moon : public Entity {
 public:
@@ -13,5 +13,5 @@ public:
 
     glm::vec3 direction{ -0.3f, -1.0f, -0.4f };  // where the moon rays travel
     float distance = 400.0f;                   // must stay below the far plane (600)
-    float radius = 12.0f;
+    float radius = 64.0f;
 };
