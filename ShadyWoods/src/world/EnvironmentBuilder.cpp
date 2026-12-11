@@ -17,16 +17,6 @@ std::size_t EnvironmentBuilder::createTree(
     return scene.addObject("Tree");
 }
 
-std::size_t EnvironmentBuilder::createRoad(
-    Scene& scene,
-    std::size_t cubeGeometry,
-    float width,
-    float length)
-{
-
-    return -1;
-}
-
 std::size_t EnvironmentBuilder::createFence(
     Scene& scene,
     std::size_t cubeGeometry,
@@ -43,6 +33,13 @@ std::size_t EnvironmentBuilder::createShed(
 ) {
 
     return -1;
+}
+
+std::size_t EnvironmentBuilder::createMoon(
+    Scene& scene,
+    std::size_t sphereGeometry
+) {
+    return scene.addObject("Moon");
 }
 
 std::size_t EnvironmentBuilder::createGround(

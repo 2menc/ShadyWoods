@@ -11,6 +11,8 @@ World::World() : player_(glm::vec3(0.0f, 5.0f, 0.0f)) {};
 World::~World() = default;
 
 void World::build(Scene& scene, const GeometryLibrary& geometries) {
+    moon_.spawn(scene, geometries);   // first: lower index than the trees, never shifted by clearForest
+
     terrain_.build(scene, &terrainNoise_);
     player_.spawn(scene, geometries);
 

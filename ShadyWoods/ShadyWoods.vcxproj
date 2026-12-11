@@ -105,6 +105,7 @@
     <ClInclude Include="include\rendering\TextureLibrary.h" />
     <ClInclude Include="include\ui\ViewportManager.h" />
     <ClInclude Include="include\procedural\PerlinNoise.h" />
+    <ClInclude Include="include\world\Moon.h" />
     <ClInclude Include="include\world\Terrain.h" />
     <ClInclude Include="include\physics\Colliders.h" />
     <ClInclude Include="include\physics\CollisionWorld.h" />
@@ -160,6 +161,7 @@
     <ClCompile Include="src\rendering\TextureLibrary.cpp" />
     <ClCompile Include="src\ui\ViewportManager.cpp" />
     <ClCompile Include="src\procedural\PerlinNoise.cpp" />
+    <ClCompile Include="src\world\Moon.cpp" />
     <ClCompile Include="src\world\Terrain.cpp" />
     <ClCompile Include="src\physics\Colliders.cpp" />
     <ClCompile Include="src\physics\CollisionWorld.cpp" />

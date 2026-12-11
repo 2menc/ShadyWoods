@@ -9,6 +9,7 @@
 #include "world/Terrain.h"
 #include "world/Player.h"
 #include "world/ForestGenerator.h"
+#include "world/Moon.h"
 
 class Scene;
 class Entity;
@@ -47,6 +48,7 @@ public:
 
     void teleportPlayer(const glm::vec3& feet);
 
+    Moon& moon() { return moon_; }
     Player& player() { return player_; }
     Terrain& terrain() { return terrain_; }
     CollisionWorld& collisions() { return collisions_; }
@@ -68,4 +70,6 @@ private:
     Player player_;
     std::vector<std::unique_ptr<Entity>> entities_;
     std::vector<Tree*> trees_;   // non-owning view of the trees in entities_
+
+    Moon moon_;
 };
