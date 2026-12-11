@@ -70,7 +70,7 @@ void World::regenerateTerrain(Scene& scene) {
         }
     }
 
-    collisions_.pushOut(CylinderCollider(player_.position(), player_.settings.radius, player_.settings.height), &player_);
+    teleportPlayer(player_.position());
 }
 
 void World::regenerateForest(Scene& scene, const GeometryLibrary& geometries) {
@@ -83,6 +83,9 @@ void World::regenerateForest(Scene& scene, const GeometryLibrary& geometries) {
         addEntity(std::move(t), scene, geometries);          
         trees_.push_back(tree);                             
     }
+
+    // The new trees may have grown on the player: step out of them.
+    teleportPlayer(player_.position());
 }
 
 void World::clearForest(Scene& scene) {
