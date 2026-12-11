@@ -25,8 +25,25 @@ uniform mat4 uProjection;  // Camera -> clip space
 // 3. LIGHTING AND MATERIAL PARAMETERS
 // ============================================================
 
-uniform vec3 uLightPosition;
 uniform vec3 uCameraPosition;
+
+// Same light array as the fragment shader (the struct must be identical).
+struct Light {
+    int type;        // 0 = point, 1 = directional
+    vec3 position;   // for point lights
+    vec3 direction;  // for directional lights: where the rays travel
+    vec3 color;
+    float intensity;
+    float constant;  // attenuation = 1 / (c + l*d + q*d^2)
+    float linear;
+    float quadratic;
+};
+
+#define MAX_LIGHTS 8
+uniform Light uLights[MAX_LIGHTS];
+uniform int uNumLights;
+uniform float uAmbientIntensity;
+uniform int uSpecularModel;   // 0 = Phong, 1 = Blinn-Phong
 
 uniform vec3 uSpecularColor;
 uniform float uShininess;
@@ -46,7 +63,7 @@ out vec3 vNormal;
 out vec3 vWorldPosition;
 
 // Results of Gouraud lighting.
-out float vGouraudDiffuse;
+out vec3 vGouraudDiffuse;   // ambient + sum of the diffuse light colors
 out vec3 vGouraudSpecular;
 out vec3 vGouraudColor;
 
@@ -94,71 +111,54 @@ void main()
 
 
     // ========================================================
-    // D. DIRECTIONS NEEDED FOR LIGHTING
+    // D. GOURAUD LIGHTING
+    //    Same lights as the fragment shader, evaluated once per
+    //    vertex; the GPU then interpolates the result.
     // ========================================================
 
-    // Direction from the vertex to the light.
-    vec3 L = normalize(uLightPosition - world.xyz);
-
-    // Direction from the vertex to the camera.
     vec3 V = normalize(uCameraPosition - world.xyz);
 
-    // Ideal reflection direction.
-    // reflect() needs the incident direction -L.
-    vec3 R = reflect(-L, N);
+    vec3 diffuseSum = vec3(uAmbientIntensity);
+    vec3 specularSum = vec3(0.0);
 
-
-    // ========================================================
-    // E. DIFFUSE TERM - LAMBERT'S LAW
-    // ========================================================
-
-    // N and L are normalized:
-    // dot(N,L) = cos(theta).
-    //
-    // Clamping to zero removes direct light
-    // on surfaces facing away from the light.
-
-    float lambert = max(dot(N, L), 0.0);
-
-
-    // ========================================================
-    // F. SPECULAR TERM - PHONG MODEL
-    // ========================================================
-
-    float specular = 0.0;
-
-    // The specular highlight is evaluated only when
-    // the surface is directly lit.
-    if (lambert > 0.0)
+    for (int i = 0; i < uNumLights; ++i)
     {
-        float cosAlpha = max(dot(R, V), 0.0);
+        vec3 L;
+        float attenuation = 1.0;
 
-        specular = pow(
-            cosAlpha,
-            max(uShininess, 1.0)
-        );
+        if (uLights[i].type == 1) {
+            // Directional (moon): same direction everywhere.
+            L = normalize(-uLights[i].direction);
+        } else {
+            // Point (lantern): direction and distance from the vertex.
+            vec3 toLight = uLights[i].position - world.xyz;
+            float d = length(toLight);
+            L = toLight / d;
+            attenuation = 1.0 / (uLights[i].constant + uLights[i].linear * d
+                                 + uLights[i].quadratic * d * d);
+        }
+
+        vec3 radiance = uLights[i].color * uLights[i].intensity * attenuation;
+
+        // Lambert: cos(theta) between normal and light direction.
+        float lambert = max(dot(N, L), 0.0);
+        diffuseSum += radiance * lambert;
+
+        if (lambert > 0.0) {
+            float specular;
+            if (uSpecularModel == 1) {
+                vec3 H = normalize(L + V);   // Blinn-Phong
+                specular = pow(max(dot(N, H), 0.0), max(uShininess, 1.0));
+            } else {
+                vec3 R = reflect(-L, N);     // Phong
+                specular = pow(max(dot(R, V), 0.0), max(uShininess, 1.0));
+            }
+            specularSum += radiance * uSpecularColor * specular;
+        }
     }
 
-
-    // ========================================================
-    // G. COMBINING THE TERMS FOR GOURAUD
-    // ========================================================
-
-    // Empirical light intensity parameters.
-    const float ambientIntensity  = 0.18;
-    const float diffuseIntensity  = 0.82;
-    const float specularIntensity = 0.40;
-
-    // Ambient and diffuse terms.
-    vGouraudDiffuse =
-        ambientIntensity +
-        diffuseIntensity * lambert;
-
-    // Specular term.
-    vGouraudSpecular =
-        specularIntensity *
-        uSpecularColor *
-        specular;
+    vGouraudDiffuse = diffuseSum;
+    vGouraudSpecular = specularSum;
 
     // Base color associated with the vertex.
     // Chooses the base color to use
