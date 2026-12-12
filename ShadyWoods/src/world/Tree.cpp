@@ -68,24 +68,48 @@ void Tree::spawn(Scene& scene, const GeometryLibrary& geometries) {
     }
     case TreeType::Dead: {
         // trunk
-        trunkPart = scene.addPart(sceneObject_, geometries.cone, "Trunk");
-        Instance& trunk = scene.object(sceneObject_).instances[trunkPart_];
-        
+        trunkPart = scene.addPart(sceneObject_, geometries.cylinder, "Trunk");
+        Instance& trunk = scene.object(sceneObject_).instances[trunkPart];
         trunk.setTRS(
-            glm::vec3(0.0f, 3.0f, 0.0f),
+            glm::vec3(0.0f, 2.2f, 0.0f),
             glm::vec3(0.0f),
-            glm::vec3(-0.6f, 2.0f, -0.52f)
+            glm::vec3(0.28f, 2.2f, 0.28f)
         );
         trunk.color = deadTrunkColor;
         trunk.useUniformColor = true;
 
-        const std::size_t branchPart = scene.addPart(sceneObject_, geometries.cone, "Branch1");
-        Instance& branch = scene.object(sceneObject_).instances[branchPart];
-        branch.setTRS(
-            glm::vec3(0.2f, 2.5f, 0.0f),
-            glm::vec3(4.0f, 0.f, 2.0f),
-            glm::vec3(-0.4f, 3.0f, -0.5f)
+        // branch 1
+        const std::size_t branch1Part = scene.addPart(sceneObject_, geometries.cylinder, "Branch1");
+        Instance& branch1 = scene.object(sceneObject_).instances[branch1Part];
+        branch1.setTRS(
+            glm::vec3(0.77f, 2.64f, 0.0f),
+            glm::vec3(50.0f, 90.0f, 0.0f),
+            glm::vec3(0.12f, 1.0f, 0.12f)
         );
+        branch1.color = deadTrunkColor;
+        branch1.useUniformColor = true;
+
+        // branch 2
+        const std::size_t branch2Part = scene.addPart(sceneObject_, geometries.cylinder, "Branch2");
+        Instance& branch2 = scene.object(sceneObject_).instances[branch2Part];
+        branch2.setTRS(
+            glm::vec3(-0.58f, 3.30f, 0.16f),
+            glm::vec3(45.0f, -75.0f, 0.0f),
+            glm::vec3(0.10f, 0.85f, 0.10f)
+        );
+        branch2.color = deadTrunkColor;
+        branch2.useUniformColor = true;
+
+        // branch 3
+        const std::size_t branch3Part = scene.addPart(sceneObject_, geometries.cylinder, "Branch3");
+        Instance& branch3 = scene.object(sceneObject_).instances[branch3Part];
+        branch3.setTRS(
+            glm::vec3(-0.12f, 3.84f, -0.43f),
+            glm::vec3(40.0f, 195.0f, 0.0f),
+            glm::vec3(0.08f, 0.70f, 0.08f)
+        );
+        branch3.color = deadTrunkColor;
+        branch3.useUniformColor = true;
 
         break;
     }
