@@ -33,10 +33,10 @@ void StaticProp::updateCollider(const Scene& scene) {
         }
         else {
             combined.min = glm::min(combined.min, worldBox.min);
-            combined.max = glm::min(combined.max, worldBox.max);
+            combined.max = glm::max(combined.max, worldBox.max);
         }
     }
-    if (first) {
+    if (! first) {
         collider_.box = combined;
     }
 }

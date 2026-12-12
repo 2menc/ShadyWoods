@@ -5,6 +5,7 @@
 #include "world/Entity.h"
 #include "world/Tree.h"
 #include "world/Shed.h"
+#include "world/Fence.h"
 #include <algorithm>
 #include <functional>
 
@@ -31,6 +32,26 @@ void World::build(Scene& scene, const GeometryLibrary& geometries) {
     Shed* shedPtr = shed.get();
     addEntity(std::move(shed), scene, geometries);
     shedPtr->registerColliders(collisions_);
+
+    // fences along the border
+    const float fenceScale = 1.5f;              // n x the model size
+
+    const float half = terrain_.settings().size * 0.5f - 0.5f;   // a bit inside the edge
+    const float step = 1.862f * fenceScale;    // length of the fence model
+
+    auto addFence = [&](float x, float z, float yaw) {
+        auto fence = std::make_unique<Fence>(step);
+        fence->place(glm::vec3(x, terrain_.heightAt(x, z), z), yaw, fenceScale);
+        addEntity(std::move(fence), scene, geometries);
+        };
+
+    // adds fences along all borders
+    for (float t = -half + step * 0.5f; t < half; t += step) {
+        addFence(t, -half, 0.0f);    // north side, along X
+        addFence(t, half, 0.0f);    // south side, along X
+        addFence(-half, t, 90.0f);   // west side, along Z
+        addFence(half, t, 90.0f);   // east side, along Z
+    }
 
     //////    
     std::random_device device;
