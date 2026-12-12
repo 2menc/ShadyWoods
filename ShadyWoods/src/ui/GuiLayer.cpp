@@ -294,7 +294,7 @@ void GuiLayer::drawMaterials() {
         for (auto& other : obj.instances) other.material=m;
     }
 }
-void GuiLayer::draw(Renderer& renderer, InputController& input, Moon& moon) {
+void GuiLayer::draw(Renderer& renderer, InputController& input, Moon& moon, const glm::vec3& playerPosition) {
     ImGui::SetNextWindowSize(ImVec2(435,700),ImGuiCond_FirstUseEver);
     ImGui::Begin("3D Scene - Objects and Instances");
     if (ImGui::BeginTabBar("Panels")) {
@@ -306,6 +306,12 @@ void GuiLayer::draw(Renderer& renderer, InputController& input, Moon& moon) {
             if (ImGui::SliderFloat("Anchor size (pixels)", &anchorPixels, 3.0f, 35.0f, "%.0f"))
                 renderer.setAnchorSizePixels(anchorPixels);
             ImGui::Checkbox("Skybox",&showCubemap_);
+
+            // player position
+            ImGui::SeparatorText("Player");
+            glm::vec3 position = playerPosition;   // copy: the widget needs a non-const float*
+            ImGui::InputFloat3("Position", &position.x, "%.2f", ImGuiInputTextFlags_ReadOnly);
+
             ImGui::SeparatorText("Moon");
             // Moves both the visible disc and its light (a zero vector has no direction).
             glm::vec3 d = moon.direction;
