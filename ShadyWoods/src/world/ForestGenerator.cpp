@@ -42,8 +42,10 @@ std::vector<std::unique_ptr<Tree>> ForestGenerator::generate(const Terrain& terr
                 treeType = TreeType::Pine;
             }
 
+            glm::vec3 actualPosition(glm::vec3(i, terrain.heightAt(i, j)-0.1f, j)); // planted inside the terrain
+
             auto tree = std::make_unique<Tree>(treeType);
-            tree->place(newPosition);
+            tree->place(actualPosition);
             trees.push_back(std::move(tree));
         }
     }
@@ -60,7 +62,7 @@ void ForestGenerator::clearExclusionZones() {
 }
 
 bool ForestGenerator::isExcluded(const glm::vec2& point) const {
-    // TODO: true if point is inside any exclusion zone.
-    (void)point;
+    for (const ExclusionZone& zone : exclusionZones_)
+        if (glm::distance(point, zone.center) < zone.radius) return true;
     return false;
 }

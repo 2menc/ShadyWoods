@@ -16,11 +16,14 @@ void Terrain::build(Scene& scene, const PerlinNoise* noise) {
     surface.color = glm::vec3(0.2f, 0.28f, 0.16f);  // dark green
     surface.useUniformColor = true;
     surface.material.uvTiling = settings_.uvTiling;
+    surface.material.specularColor = glm::vec3(0.08f);
+    surface.material.shininess = 8.0f;
 
     Object& ground = scene.object(objectIndex_);
     ground.selectable = false;
     ground.excludeFromAutoFit = true;
     built_ = true;
+
 }
 
 void Terrain::rebuild(Scene& scene, const PerlinNoise* noise) {
@@ -137,4 +140,35 @@ MeshData Terrain::generateMesh() const {
         }
     }
     return mesh;
+}
+
+glm::vec3 Terrain::findFlatSpot(float radius, float margin) const {
+    const float limit = settings_.size * 0.5f - margin - radius;   // the whole area stays inside
+    const float searchStep = 5.0f;    // distance between candidates
+
+    float bestRange = std::numeric_limits<float>::max();
+    glm::vec3 best(0.0f, heightAt(0.0f, 0.0f), 0.0f);
+
+    for (float z = -limit; z <= limit; z += searchStep) {
+        for (float x = -limit; x <= limit; x += searchStep) {
+            if (glm::length(glm::vec2(x, z)) < 15.0f) continue;   // keep the spawn area free
+
+            // Lowest and highest ground among 9 points of the area.
+            float lowest = std::numeric_limits<float>::max();
+            float highest = -std::numeric_limits<float>::max();
+            for (int dz = -1; dz <= 1; ++dz) {
+                for (int dx = -1; dx <= 1; ++dx) {
+                    const float h = heightAt(x + dx * radius, z + dz * radius);
+                    lowest = std::min(lowest, h);
+                    highest = std::max(highest, h);
+                }
+            }
+
+            if (highest - lowest < bestRange) {
+                bestRange = highest - lowest;
+                best = glm::vec3(x, lowest, z);
+            }
+        }
+    }
+    return best;
 }

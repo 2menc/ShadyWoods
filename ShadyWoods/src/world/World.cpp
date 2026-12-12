@@ -27,14 +27,23 @@ void World::build(Scene& scene, const GeometryLibrary& geometries) {
     addEntity(std::move(tree), scene, geometries);
 
     // shed
+
+    /* places the shed */
+    const float shedRadius = 4.0f;   // half the side of the shed model, in metres
+    const glm::vec3 shedSpot = terrain_.findFlatSpot(shedRadius, 5.0f);
+    std::cout << "LOG: shed at " << shedSpot.x << ", " << shedSpot.y << ", " << shedSpot.z << '\n';
+
     auto shed = std::make_unique<Shed>();
-    shed->place(glm::vec3(shed->position_.x, terrain_.heightAt(shed->position_.x, shed->position_.z), shed->position_.z));
+    shed->place(shedSpot);
     Shed* shedPtr = shed.get();
+
+    /* no trees inside or right next to the shed */
+    forest_.addExclusionZone(glm::vec2(shedSpot.x, shedSpot.z), shedRadius + 2.0f); 
     addEntity(std::move(shed), scene, geometries);
     shedPtr->registerColliders(collisions_);
 
     // fences along the border
-    const float fenceScale = 1.5f;              // n x the model size
+    const float fenceScale = 1.5f;    // n x the model size
 
     const float half = terrain_.settings().size * 0.5f - 0.5f;   // a bit inside the edge
     const float step = 1.862f * fenceScale;    // length of the fence model

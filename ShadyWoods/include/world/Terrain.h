@@ -47,6 +47,8 @@ public:
     std::size_t objectIndex() const { return objectIndex_; }
     bool isBuilt() const { return built_; }
 
+    glm::vec3 findFlatSpot(float radius, float margin) const;
+
 private:
     // Fills heights_ by sampling the noise on the grid vertices.
     void sampleHeights(const PerlinNoise* noise);
