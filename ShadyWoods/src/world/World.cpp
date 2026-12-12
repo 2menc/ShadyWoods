@@ -8,7 +8,7 @@
 #include <algorithm>
 #include <functional>
 
-World::World() : player_(glm::vec3(0.0f, 5.0f, 0.0f)) {};
+World::World() : player_(glm::vec3(4.0f, 1.0f, 4.0f)) {};
 World::~World() = default;
 
 void World::build(Scene& scene, const GeometryLibrary& geometries) {
