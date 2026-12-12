@@ -38,12 +38,12 @@ public:
         glGenTextures(1, &cubemap_);
         glBindTexture(GL_TEXTURE_CUBE_MAP, cubemap_);
         std::vector<std::string> names = {
-    "px.png",  // +X
-    "nx.png",  // -X
-    "py.png",  // +Y
-    "ny.png",  // -Y
-    "pz.png",  // +Z
-    "nz.png"   // -Z
+    "right.png",  // +X
+    "left.png",  // -X
+    "top.png",  // +Y
+    "bottom.png",  // -Y
+    "front.png",  // +Z
+    "back.png"   // -Z
         };
         //const std::array<const char*, 6> names = {
         //   "right.png", "left.png", "top.png", "bottom.png", "front.png", "back.png"
@@ -84,6 +84,8 @@ public:
     Skybox(const Skybox&) = delete;
     Skybox& operator=(const Skybox&) = delete;
 
+    glm::vec3 tint{ 0.15f, 0.17f, 0.30f };   // TEXTURE BASE COLOR
+
     void draw(const glm::mat4& view, const glm::mat4& projection) const {
         GLint oldDepthFunc = GL_LESS;
         GLint oldPolygonMode[2] = {GL_FILL, GL_FILL};
@@ -111,6 +113,7 @@ public:
         shader_.setMatrix("uViewRotation", glm::mat4(glm::mat3(view)));
         shader_.setMatrix("uProjection", projection);
         shader_.setInt("uSkybox", 1);
+        shader_.setVec3("uTint", tint);
         glActiveTexture(GL_TEXTURE1);
         glGetIntegerv(GL_TEXTURE_BINDING_CUBE_MAP, &oldCubemap);
         glBindTexture(GL_TEXTURE_CUBE_MAP, cubemap_);

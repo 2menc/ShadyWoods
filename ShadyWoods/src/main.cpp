@@ -80,16 +80,6 @@ int main() {
         // 2. GEOMETRIES: shapes are defined in their local reference frame.
         GeometryLibrary geometries = GeometryLibrary::createDefault(scene);
        
-        // Space for the neighborhood, the row of trees and the vehicle area.
-        float roadWidth = 300.0f;
-        float roadLength = 300.0f;
-        int buildingsPerRow = 5;
-        int buildingsPerColumn = 5;
-        float buildingSpacing = 12.0f;
-
-        EnvironmentBuilder::createScene(scene, geometries.cube, geometries.plane, geometries.sphere,
-            geometries.cylinder, textures, roadWidth, roadLength, buildingsPerRow, buildingsPerColumn, buildingSpacing);
-
         World world;
         world.build(scene, geometries);
 

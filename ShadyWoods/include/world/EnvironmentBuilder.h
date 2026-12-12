@@ -34,10 +34,4 @@ public:
         Scene& scene,
         std::size_t sphereGeometry
     );
-
-    static void createScene(Scene& scene, std::size_t cubeGeometry, std::size_t planeGeometry,
-        std::size_t sphereGeometry, std::size_t cylinderGeometry,
-        TextureLibrary& textures, float roadWidth, float roadLength,
-        int buildingsPerRow, int buildingsPerColumn, float buildingSpacing);
-
 };
