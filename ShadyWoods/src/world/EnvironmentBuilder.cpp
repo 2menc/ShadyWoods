@@ -27,12 +27,33 @@ std::size_t EnvironmentBuilder::createFence(
 }
 
 std::size_t EnvironmentBuilder::createShed(
-    Scene& scene,
-    std::size_t cubeGeometry,
-    std::size_t cylinderGeometry
+    Scene& scene
 ) {
+    TextureLibrary textures;
 
-    return -1;
+    ObjLoader::loadInto(scene, textures, "models/shed.obj", false);
+
+    const std::size_t shed = scene.objectCount() - 1;
+
+    for (Instance& part : scene.object(shed).instances) {
+        std::shared_ptr<Texture2D> wood;
+
+        if (part.name == "Floor") {
+            wood = textures.load("textures/shed/shedFloor.png");
+        }
+        else if (part.name == "Roof") {
+            wood = textures.load("textures/shed/shedRoof.png");
+        }
+        else {
+            wood = textures.load("textures/shed/shedWood.png");
+        }
+
+        part.material.diffuseTexture = wood;
+        part.material.useTexture = true;
+        part.material.diffuseColor = glm::vec3(1.0f);   // white: show the image with its own colors
+    }
+
+    return shed;
 }
 
 std::size_t EnvironmentBuilder::createMoon(

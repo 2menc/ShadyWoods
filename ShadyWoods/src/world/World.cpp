@@ -4,6 +4,7 @@
 #include "mesh/GeometryLibrary.h"
 #include "world/Entity.h"
 #include "world/Tree.h"
+#include "world/Shed.h"
 #include <algorithm>
 #include <functional>
 
@@ -23,6 +24,13 @@ void World::build(Scene& scene, const GeometryLibrary& geometries) {
     auto tree = std::make_unique<Tree>(TreeType::Round);
     tree->place(glm::vec3(3.0f, 0.0f, 38.0f), 30.0f, 1.0f);
     addEntity(std::move(tree), scene, geometries);
+
+    // shed
+    auto shed = std::make_unique<Shed>();
+    shed->place(glm::vec3(shed->position_.x, terrain_.heightAt(shed->position_.x, shed->position_.z), shed->position_.z));
+    Shed* shedPtr = shed.get();
+    addEntity(std::move(shed), scene, geometries);
+    shedPtr->registerColliders(collisions_);
 
     //////    
     std::random_device device;
