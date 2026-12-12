@@ -22,7 +22,7 @@ std::vector<std::unique_ptr<Tree>> ForestGenerator::generate(const Terrain& terr
 
             glm::vec3 newPosition(glm::vec3(i, terrain.heightAt(i, j), j));
 
-            if (newPosition.x == 0 || newPosition.z == 0
+            if (newPosition.x == 0 && newPosition.z == 0
                 || newPosition.x >= halfSize || newPosition.z >= halfSize 
                 || newPosition.x <= -halfSize || newPosition.z <= -halfSize
                 ) { 
