@@ -9,7 +9,9 @@
 #include <algorithm>
 #include <functional>
 
-World::World() : player_(glm::vec3(4.0f, 1.0f, 4.0f)) {};
+const glm::vec2 playerPos(4.0f, 4.0f);  // x, z
+
+World::World() : player_(glm::vec3(playerPos.x, terrain_.heightAt(playerPos.x, playerPos.y) + 1.0, playerPos.y)) {};    // tolerance
 World::~World() = default;
 
 void World::build(Scene& scene, const GeometryLibrary& geometries) {
