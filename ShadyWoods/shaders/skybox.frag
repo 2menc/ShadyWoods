@@ -2,6 +2,9 @@
 in vec3 vDirection;
 out vec4 FragColor;
 uniform samplerCube uSkybox;
+uniform vec3 uTint;
+
 void main() {
-    FragColor = texture(uSkybox, normalize(vDirection));
+    vec3 sky = texture(uSkybox, normalize(vDirection)).rgb;
+    FragColor = vec4(sky * uTint, 1.0);
 }

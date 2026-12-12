@@ -61,7 +61,19 @@ std::size_t EnvironmentBuilder::createMoon(
     Scene& scene,
     std::size_t sphereGeometry
 ) {
-    return scene.addObject("Moon");
+    TextureLibrary textures;
+
+    std::size_t moon = scene.addObject("Moon");
+    scene.addPart(moon, sphereGeometry, "Disc");
+
+    std::shared_ptr<Texture2D> moonTexture = textures.load("textures/moon.png");   // loaded once
+
+    for (Instance& part : scene.object(moon).instances) {
+        part.material.diffuseTexture = moonTexture;
+        part.material.useTexture = true;
+        part.material.diffuseColor = glm::vec3(0.7f);   // a little bit darker
+    }
+    return moon;
 }
 
 std::size_t EnvironmentBuilder::createGround(
@@ -83,12 +95,4 @@ std::size_t EnvironmentBuilder::createGround(
     scene.object(groundID).selectable = false;
 
     return groundID;
-}
-
-void EnvironmentBuilder::createScene(Scene& scene, std::size_t cubeGeometry, std::size_t planeGeometry,
-    std::size_t sphereGeometry, std::size_t cylinderGeometry,
-    TextureLibrary& textures, float roadWidth, float roadLength,
-    int buildingsPerRow, int buildingsPerColumn, float buildingSpacing)
-{
-    // TODO: build the forest scene here (ground, roads, trees, fence, shed).
 }
