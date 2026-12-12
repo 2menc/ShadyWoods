@@ -6,11 +6,6 @@
 Terrain::Terrain(const TerrainSettings& settings) : settings_(settings) {}
 
 void Terrain::build(Scene& scene, const PerlinNoise* noise) {
-    // sampleHeights(noise), add the Geometry from generateMesh(),
-    //       create the "Ground" Object (not selectable), set the material
-    //       UV tiling and store objectIndex_ / geometryIndex_.
-    (void)scene; (void)noise;
-
     sampleHeights(noise);
     geometryIndex_ = scene.addGeometry(this->generateMesh());  
 
@@ -29,17 +24,38 @@ void Terrain::build(Scene& scene, const PerlinNoise* noise) {
 }
 
 void Terrain::rebuild(Scene& scene, const PerlinNoise* noise) {
-    // TODO: sampleHeights(noise) and scene.replaceGeometry(geometryIndex_, generateMesh()).
-    (void)scene; (void)noise;
+    sampleHeights(noise);
+    scene.replaceGeometry(geometryIndex_, generateMesh());   // same index: the Object keeps working
 }
 
 float Terrain::heightAt(float x, float z) const {
-    // TODO: bilinear interpolation of heights_ in the grid cell containing (x, z),
-    //       so the result matches the surface drawn by the GPU.
-    (void)x; (void)z;
-    return 0.0f;
-}
+    if (heights_.empty()) return 0.0f;
 
+    const int res = settings_.resolution;
+    const int n = res + 1;
+    const float step = settings_.size / res;
+    const float half = settings_.size * 0.5f;
+
+    // Position in grid units, clamped inside the terrain.
+    const float gx = glm::clamp((x + half) / step, 0.0f, float(res));
+    const float gz = glm::clamp((z + half) / step, 0.0f, float(res));
+
+    // Cell (the last row/column belongs to the last cell).
+    const int i = std::min(static_cast<int>(gx), res - 1);
+    const int j = std::min(static_cast<int>(gz), res - 1);
+    const float tx = gx - i;
+    const float tz = gz - j;
+
+    const float ha = heights_[j * n + i];             // top-left
+    const float hb = heights_[j * n + i + 1];         // top-right
+    const float hc = heights_[(j + 1) * n + i];       // bottom-left
+    const float hd = heights_[(j + 1) * n + i + 1];   // bottom-right
+
+    // Same split as the GPU triangles (a, c, b) and (b, c, d).
+    if (tx + tz <= 1.0f)
+        return ha + tx * (hb - ha) + tz * (hc - ha);
+    return hd + (1.0f - tx) * (hc - hd) + (1.0f - tz) * (hb - hd);
+}
 glm::vec3 Terrain::normalAt(float x, float z) const {
     // TODO: N = normalize(-dh/dx, 1, -dh/dz) with central differences.
     (void)x; (void)z;
@@ -53,14 +69,24 @@ bool Terrain::contains(float x, float z) const {
 }
 
 void Terrain::sampleHeights(const PerlinNoise* noise) {
-    // h = amplitude * noise->fbm(x * frequency, z * frequency, octaves)
-    //       for each grid vertex (0 when noise is null).
-    (void)noise;
+    const int res = settings_.resolution;
+    const int n = res + 1;                       // vertices per side
+    const float step = settings_.size / res;     // side of one cell
+    const float half = settings_.size * 0.5f;
 
-    const int n = settings_.resolution + 1;
-    heights_.assign(static_cast<std::size_t>(n) * n, 0.0f); // for now an array full of 0: flat terrain
+    heights_.assign(static_cast<std::size_t>(n) * n, 0.0f);
+    if (noise == nullptr) return;                // no noise: flat terrain
+
+    for (int j = 0; j < n; ++j) {
+        for (int i = 0; i < n; ++i) {
+            // World position of this vertex (same formula as generateMesh).
+            const float x = -half + i * step;
+            const float z = -half + j * step;
+            heights_[j * n + i] = settings_.amplitude *
+                noise->fbm(x * settings_.frequency, z * settings_.frequency, settings_.octaves);
+        }
+    }
 }
-
 MeshData Terrain::generateMesh() const {
     // (resolution + 1)^2 vertices, 2 triangles per cell.
 
@@ -82,7 +108,18 @@ MeshData Terrain::generateMesh() const {
                 -half + j * step
             );
 
+            /*
+            * FOR FLAT TERRAIN
             v.normal = glm::vec3(0.0f, 1.0f, 0.0f);  // flat for now: always up
+            */
+
+            // Slope from the neighbour vertices (clamped at the borders).
+            const int il = std::max(i - 1, 0), ir = std::min(i + 1, res);
+            const int jd = std::max(j - 1, 0), ju = std::min(j + 1, res);
+            const float dhdx = (heights_[j * n + ir] - heights_[j * n + il]) / ((ir - il) * step);
+            const float dhdz = (heights_[ju * n + i] - heights_[jd * n + i]) / ((ju - jd) * step);
+            v.normal = glm::normalize(glm::vec3(-dhdx, 1.0f, -dhdz));
+
             v.texCoord = glm::vec2(float(i) / res, float(j) / res); // [0, 1]
             mesh.vertices.push_back(v);
         }

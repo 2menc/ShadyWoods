@@ -13,7 +13,7 @@ class PerlinNoise;
 struct TerrainSettings {
     float size = 150.0f;      // side length in world units (square centered at the origin)
     int resolution = 50;     // cells per side: (resolution + 1)^2 vertices
-    float amplitude = 0.0f;   // maximum hill height; 0 = flat ground
+    float amplitude = 20.0f;   // maximum hill height; 0 = flat ground   -- n=6 -> hills from -6m to +6m
     float frequency = 0.02f;  // noise frequency (about 1 / hill width)
     int octaves = 4;          // fBm layers
     glm::vec2 uvTiling{40.0f, 40.0f};
