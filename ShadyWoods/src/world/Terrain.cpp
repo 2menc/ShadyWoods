@@ -21,6 +21,8 @@ void Terrain::build(Scene& scene, const PerlinNoise* noise) {
     surface.color = glm::vec3(0.2f, 0.28f, 0.16f);  // dark green
     surface.useUniformColor = true;
     surface.material.uvTiling = settings_.uvTiling;
+    surface.material.specularColor = glm::vec3(0.08f);
+    surface.material.shininess = 8.0f;
 
     Object& ground = scene.object(objectIndex_);
     ground.selectable = false;
