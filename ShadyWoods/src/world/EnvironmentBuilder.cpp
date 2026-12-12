@@ -27,12 +27,12 @@ std::size_t EnvironmentBuilder::createFence(
 }
 
 std::size_t EnvironmentBuilder::createShed(
-    Scene& scene,
-    std::size_t cubeGeometry,
-    std::size_t cylinderGeometry
+    Scene& scene
 ) {
+    TextureLibrary textures;
 
-    return -1;
+    ObjLoader::loadInto(scene, textures, "models/shed.obj", false);
+    return scene.objectCount() - 1;
 }
 
 std::size_t EnvironmentBuilder::createMoon(

@@ -23,9 +23,7 @@ public:
     );
 
     static std::size_t createShed(
-        Scene& scene,
-        std::size_t cubeGeometry,
-        std::size_t cylinderGeometry
+        Scene& scene
     );
 
     static std::size_t createGround(
