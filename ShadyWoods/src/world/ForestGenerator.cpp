@@ -18,6 +18,10 @@ std::vector<std::unique_ptr<Tree>> ForestGenerator::generate(const Terrain& terr
 
     for (int j = -terrain.settings().size / 2; j < terrain.settings().size/2; j+=s.cellSize) {
         for (int i = -terrain.settings().size / 2; i < terrain.settings().size/2; i+=s.cellSize) {
+
+            glm::vec3 newPosition(glm::vec3(i, terrain.heightAt(i, j), j));
+
+            if (newPosition.x == 0 || newPosition.z == 0) { continue; }
             
             float density = densityNoise.fbm((i + 123.4f) * s.frequency, (j + 567.8f) * s.frequency, s.octaves);
             if (density <= s.threshold || isExcluded(glm::vec2(i, j))) continue;
@@ -31,8 +35,6 @@ std::vector<std::unique_ptr<Tree>> ForestGenerator::generate(const Terrain& terr
             } else if (biome > s.pineAbove) {
                 treeType = TreeType::Pine;
             }
-
-            glm::vec3 newPosition(glm::vec3(i, terrain.heightAt(i, j), j));
 
             auto tree = std::make_unique<Tree>(treeType);
             tree->place(newPosition);
