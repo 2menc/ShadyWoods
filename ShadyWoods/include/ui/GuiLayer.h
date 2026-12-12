@@ -19,7 +19,7 @@ public:
     ~GuiLayer();
     void beginFrame();
     // Settings panel, shown only in menu mode (TAB).
-    void draw(Renderer& renderer, InputController& input, Moon& moon);
+    void draw(Renderer& renderer, InputController& input, Moon& moon, const glm::vec3& playerPosition);
     // Play-mode overlay: crosshair and a short hint, no interactive widgets.
     void drawPlayHud() const;
     void render();
@@ -50,6 +50,7 @@ public:
     const std::string& axis() const { return axis_; }
     void setOperation(const std::string& value) { operation_ = value; }
     const std::string& operation() const { return operation_; }
+
 private:
     Scene& scene_;
     TextureLibrary& textures_;
