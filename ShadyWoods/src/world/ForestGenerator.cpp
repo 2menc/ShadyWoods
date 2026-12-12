@@ -16,12 +16,18 @@ std::vector<std::unique_ptr<Tree>> ForestGenerator::generate(const Terrain& terr
     std::vector<std::unique_ptr<Tree>> trees;
     const ForestSettings& s  = settings_;
 
-    for (int j = -terrain.settings().size / 2; j < terrain.settings().size/2; j+=s.cellSize) {
-        for (int i = -terrain.settings().size / 2; i < terrain.settings().size/2; i+=s.cellSize) {
+    const int halfSize = terrain.settings().size / 2;
+    for (int j = -halfSize; j < halfSize; j+=s.cellSize) {
+        for (int i = -halfSize; i < halfSize; i+=s.cellSize) {
 
             glm::vec3 newPosition(glm::vec3(i, terrain.heightAt(i, j), j));
 
-            if (newPosition.x == 0 || newPosition.z == 0) { continue; }
+            if (newPosition.x == 0 || newPosition.z == 0
+                || newPosition.x >= halfSize || newPosition.z >= halfSize 
+                || newPosition.x <= -halfSize || newPosition.z <= -halfSize
+                ) { 
+                continue; 
+            }
             
             float density = densityNoise.fbm((i + 123.4f) * s.frequency, (j + 567.8f) * s.frequency, s.octaves);
             if (density <= s.threshold || isExcluded(glm::vec2(i, j))) continue;
