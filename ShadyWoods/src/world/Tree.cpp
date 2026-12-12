@@ -46,7 +46,7 @@ void Tree::spawn(Scene& scene, const GeometryLibrary& geometries) {
             glm::vec3(0.0f, 2.0f, 0.0f),
             glm::vec3(0.0f),
             glm::vec3(0.3f, 2.0f, 0.3f));
-        trunk.color = aliveTrunkColor;
+        trunk.color = pineTrunkColor;
         trunk.useUniformColor = true;
 
         // leaves
