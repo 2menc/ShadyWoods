@@ -125,7 +125,7 @@ void Tree::spawn(Scene& scene, const GeometryLibrary& geometries) {
     // shininess 
     for (Instance& part : scene.object(sceneObject_).instances) {
         part.material.specularColor = glm::vec3(0.08f);
-        part.material.shininess = 8.0f;
+        part.material.shininess = 2.0f;
     }
 
     this->trunkPart_ = trunkPart;
