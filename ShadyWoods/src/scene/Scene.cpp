@@ -8,9 +8,9 @@ std::size_t Scene::addGeometry(const MeshData& data) {
     return geometries_.size() - 1;
 }
 void Scene::replaceGeometry(std::size_t index, const MeshData& data) {
-    // TODO: check the index and replace geometries_[index] with a new Geometry
-    //       built from 'data' (the old VAO/VBOs are released by its destructor).
-    (void)index; (void)data;
+    if (index >= geometries_.size()) throw std::out_of_range("Geometry does not exist");
+    // the old VAO/VBOs are released by the destructor of the old Geometry
+    geometries_[index] = std::make_unique<Geometry>(data);
 }
 std::size_t Scene::addObject(const std::string& name, const glm::mat4& normalization) {
     Object object;
