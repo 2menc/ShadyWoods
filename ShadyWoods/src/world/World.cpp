@@ -47,10 +47,14 @@ void World::build(Scene& scene, const GeometryLibrary& geometries) {
     const float half = terrain_.settings().size * 0.5f - 0.5f;   // a bit inside the edge
     const float step = 1.862f * fenceScale;    // length of the fence model
 
+    // the .obj is loaded only for the first fence, the others copy its Object
+    std::size_t fenceModel = Entity::NoSceneObject;
+
     auto addFence = [&](float x, float z, float yaw) {
-        auto fence = std::make_unique<Fence>(step);
+        auto fence = std::make_unique<Fence>(step, 4, fenceModel);
         fence->place(glm::vec3(x, terrain_.heightAt(x, z), z), yaw, fenceScale);
-        addEntity(std::move(fence), scene, geometries);
+        Entity& added = addEntity(std::move(fence), scene, geometries);
+        if (fenceModel == Entity::NoSceneObject) fenceModel = added.sceneObject();
         };
 
     // adds fences along all borders
