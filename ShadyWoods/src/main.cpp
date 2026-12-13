@@ -181,7 +181,7 @@ int main() {
             // The camera stays in the player's eyes, except in fly mode.
             if (!input.freeCamera) PlayerController::syncCamera(camera, player);
             // Menu mode: settings panel. Play mode: crosshair and hint only.
-            if (input.menuMode()) gui.draw(renderer, input, world.moon(), world.player().position());
+            if (input.menuMode()) gui.draw(renderer, input, world.moon(), lighting, world.player().position());
             else                  gui.drawPlayHud();
 
             // The moon disc follows the camera and its light follows the disc
