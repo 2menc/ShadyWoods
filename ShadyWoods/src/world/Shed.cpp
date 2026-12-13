@@ -18,9 +18,9 @@ void Shed::spawn(Scene& scene, const GeometryLibrary& geometries) {
         glm::vec3(1.0f)
     );
 
+    // a bit darker than the textures; specular and shininess stay the ones of shed.mtl
     for (Instance& part : scene.object(sceneObject_).instances) {
         part.material.diffuseColor = glm::vec3(0.6f);
-        part.material.shininess = 0.2f;
     }
 
     updateColliders(scene);

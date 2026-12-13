@@ -44,6 +44,9 @@ public:
     float flySpeed = 9.0f;          // world units per second in fly mode
     float flyRunMultiplier = 2.0f;    // speed factor while SHIFT is held in fly mode
 
+    // Set by R (or by the GUI button): main() puts the visit back to the start.
+    bool resetRequested = false;
+
 private:
     void setMenuMode(GLFWwindow* window, bool enabled);
     void updateMenuMouse(GLFWwindow* window);
@@ -57,6 +60,7 @@ private:
         bool menuMode = false;
         bool previousTab = false;
         bool previousEscape = false;
+        bool previousReset = false;
         // Mouse look: last cursor position, reset when entering play mode
         // so that the first frame does not produce a large jump.
         bool firstMouse = true;

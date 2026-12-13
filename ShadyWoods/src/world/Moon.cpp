@@ -10,7 +10,6 @@ void Moon::spawn(Scene& scene, const GeometryLibrary& geometries) {
 		scene, geometries.sphere
 	);
 	
-	const std::size_t discPart = scene.addPart(sceneObject_, geometries.sphere, "Disc");
 	Instance& disc = scene.object(sceneObject_).instances[0];   // created by createMoon
 
 	disc.useUniformColor = true;

@@ -6,6 +6,7 @@
 #include "world/Tree.h"
 #include "world/Shed.h"
 #include "world/Fence.h"
+#include "world/Table.h"
 #include <algorithm>
 #include <functional>
 
@@ -44,16 +45,25 @@ void World::build(Scene& scene, const GeometryLibrary& geometries) {
     addEntity(std::move(shed), scene, geometries);
     shedPtr->registerColliders(collisions_);
 
+    // table inside the shed, near the back wall (the door is on the front side)
+    auto table = std::make_unique<Table>();
+    table->place(shedPtr->position_ + glm::vec3(0.0f, 0.0f, -0.9f));
+    addEntity(std::move(table), scene, geometries);
+
     // fences along the border
     const float fenceScale = 1.5f;    // n x the model size
 
     const float half = terrain_.settings().size * 0.5f - 0.5f;   // a bit inside the edge
     const float step = 1.862f * fenceScale;    // length of the fence model
 
+    // the .obj is loaded only for the first fence, the others copy its Object
+    std::size_t fenceModel = Entity::NoSceneObject;
+
     auto addFence = [&](float x, float z, float yaw) {
-        auto fence = std::make_unique<Fence>(step);
+        auto fence = std::make_unique<Fence>(step, 4, fenceModel);
         fence->place(glm::vec3(x, terrain_.heightAt(x, z), z), yaw, fenceScale);
-        addEntity(std::move(fence), scene, geometries);
+        Entity& added = addEntity(std::move(fence), scene, geometries);
+        if (fenceModel == Entity::NoSceneObject) fenceModel = added.sceneObject();
         };
 
     // adds fences along all borders

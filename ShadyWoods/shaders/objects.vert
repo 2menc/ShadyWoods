@@ -48,9 +48,6 @@ uniform int uSpecularModel;   // 0 = Phong, 1 = Blinn-Phong
 uniform vec3 uSpecularColor;
 uniform float uShininess;
 
-uniform vec3 uObjectColor;
-uniform int uUseUniformColor;
-
 
 // ============================================================
 // 4. OUTPUTS TO THE FRAGMENT SHADER
@@ -65,7 +62,6 @@ out vec3 vWorldPosition;
 // Results of Gouraud lighting.
 out vec3 vGouraudDiffuse;   // ambient + sum of the diffuse light colors
 out vec3 vGouraudSpecular;
-out vec3 vGouraudColor;
 
 
 void main()
@@ -159,21 +155,4 @@ void main()
 
     vGouraudDiffuse = diffuseSum;
     vGouraudSpecular = specularSum;
-
-    // Base color associated with the vertex.
-    // Chooses the base color to use
-    // for Gouraud lighting.
-
-    if (uUseUniformColor != 0)
-    {
-        // Use the uniform color assigned to the object.
-        // Every vertex gets the same color.
-        vGouraudColor = uObjectColor;
-    }
-    else
-    {
-        // Use the color of the single vertex,
-        // read from the color VBO.
-        vGouraudColor = aColor.rgb;
-    }
 }

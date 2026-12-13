@@ -4,6 +4,7 @@
 #include "world/Moon.h"
 #include "mesh/ObjLoader.h"
 #include "rendering/Texture2D.h"
+#include "rendering/LightingSystem.h"
 #include <GLFW/glfw3.h>
 #include <imgui.h>
 #include <imgui_impl_glfw.h>
@@ -80,7 +81,7 @@ bool copyPath(char* dst, std::size_t capacity, const std::string& value) {
 }
 }
 GuiLayer::GuiLayer(GLFWwindow* window, Scene& scene,
-                   const const GeometryLibrary& geometries, TextureLibrary& textures)
+                   const GeometryLibrary& geometries, TextureLibrary& textures)
     : scene_(scene), textures_(textures), 
         geometryIds_{geometries.cube, geometries.plane, geometries.pyramid,
                    geometries.sphere, geometries.torus, geometries.cylinder,
@@ -90,7 +91,9 @@ GuiLayer::GuiLayer(GLFWwindow* window, Scene& scene,
     ImGui::CreateContext();
     ImGui::StyleColorsDark();
 #ifdef _WIN32
-    ImGui::GetIO().Fonts->AddFontFromFileTTF("C:/Windows/Fonts/segoeui.ttf", 19.0f);
+    // system font, if it is missing ImGui keeps its default one
+    if (std::filesystem::exists("C:/Windows/Fonts/segoeui.ttf"))
+        ImGui::GetIO().Fonts->AddFontFromFileTTF("C:/Windows/Fonts/segoeui.ttf", 19.0f);
 #endif
     ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui_ImplOpenGL3_Init("#version 330 core");
@@ -294,7 +297,8 @@ void GuiLayer::drawMaterials() {
         for (auto& other : obj.instances) other.material=m;
     }
 }
-void GuiLayer::draw(Renderer& renderer, InputController& input, Moon& moon, const glm::vec3& playerPosition) {
+void GuiLayer::draw(Renderer& renderer, InputController& input, Moon& moon,
+                    LightingSystem& lighting, const glm::vec3& playerPosition) {
     ImGui::SetNextWindowSize(ImVec2(435,700),ImGuiCond_FirstUseEver);
     ImGui::Begin("3D Scene - Objects and Instances");
     if (ImGui::BeginTabBar("Panels")) {
@@ -317,9 +321,47 @@ void GuiLayer::draw(Renderer& renderer, InputController& input, Moon& moon, cons
             glm::vec3 d = moon.direction;
             if (ImGui::DragFloat3("Moon direction", &d.x, 0.01f) && glm::length(d) > 0.001f)
                 moon.direction = d;
+
+            ImGui::SeparatorText("Lights");
+            for (std::size_t i = 0; i < lighting.lights().size(); ++i) {
+                Light& light = lighting.light(i);
+                ImGui::PushID(static_cast<int>(i));
+                ImGui::Checkbox(light.name.c_str(), &light.enabled);
+                // the moon is directional: it has no position, only the direction above
+                if (light.type == LightType::Point) {
+                    ImGui::Checkbox("Follow camera", &light.followsCamera);
+                    if (light.followsCamera) {
+                        ImGui::TextDisabled("Uncheck to move it with X, Y, Z");
+                    } else {
+                        // when it follows the camera updateFollowers() overwrites the position every frame
+                        ImGui::SliderFloat("X", &light.position.x, -75.0f, 75.0f);
+                        ImGui::SliderFloat("Y", &light.position.y, 0.0f, 20.0f);
+                        ImGui::SliderFloat("Z", &light.position.z, -75.0f, 75.0f);
+                    }
+                }
+                ImGui::PopID();
+            }
+
+            ImGui::SeparatorText("Shading");
+            const char* specularModels[] = { "Phong", "Blinn-Phong" };
+            int specular = static_cast<int>(lighting.specularModel);
+            if (ImGui::Combo("Specular model", &specular, specularModels, 2))
+                lighting.specularModel = static_cast<SpecularModel>(specular);
+
+            // same mode for every object (each part can still change it in the Materials tab)
+            const char* shadingModes[] = { "Flat", "Gouraud", "Phong" };
+            int shading = static_cast<int>(lighting.shadingMode);
+            if (ImGui::Combo("Shading mode", &shading, shadingModes, 3)) {
+                lighting.shadingMode = static_cast<ShadingMode>(shading);
+                for (std::size_t o = 0; o < scene_.objectCount(); ++o)
+                    for (Instance& part : scene_.object(o).instances)
+                        part.material.shadingMode = shading;
+            }
             ImGui::SeparatorText("First-person navigation");
             ImGui::SliderFloat("Mouse sensitivity", &input.mouseSensitivity, 0.02f, 0.5f, "%.2f deg/px");
             ImGui::Checkbox("Free camera (fly)", &input.freeCamera);
+            ImGui::SameLine();
+            if (ImGui::Button("Reset visit")) input.resetRequested = true;
             if (input.freeCamera) {
                 ImGui::SameLine();
                 ImGui::TextDisabled("Q/E: up/down");
@@ -327,7 +369,7 @@ void GuiLayer::draw(Renderer& renderer, InputController& input, Moon& moon, cons
                 ImGui::SliderFloat("Fly speed", &input.flySpeed, 1.0f, 40.0f, "%.1f u/s");
             }
             ImGui::Separator();
-            ImGui::TextWrapped("TAB: back to the game | Mouse: look | WASD: walk | SHIFT: run | Q/E: up/down (free camera) | ESC: quit");
+            ImGui::TextWrapped("TAB: back to the game | Mouse: look | WASD: walk | SHIFT: run | SPACE: jump | Q/E: up/down (free camera) | R: reset visit | ESC: quit");
             ImGui::EndTabItem();
         }
         // After picking, the parts tab is opened automatically.
@@ -361,7 +403,7 @@ void GuiLayer::drawPlayHud() const {
     overlay->AddLine(ImVec2(center.x - size, center.y), ImVec2(center.x + size, center.y), color, 2.0f);
     overlay->AddLine(ImVec2(center.x, center.y - size), ImVec2(center.x, center.y + size), color, 2.0f);
     // Hint in the top-left corner.
-    const char* hint = "TAB: settings   |   WASD: walk   SHIFT: run   ESC: quit";
+    const char* hint = "TAB: settings   |   WASD: walk   SHIFT: run   SPACE: jump   R: reset   ESC: quit";
     const ImVec2 position(viewport->Pos.x + 12.0f, viewport->Pos.y + 10.0f);
     overlay->AddText(ImVec2(position.x + 1.0f, position.y + 1.0f), shadow, hint);
     overlay->AddText(position, IM_COL32(235, 235, 235, 230), hint);

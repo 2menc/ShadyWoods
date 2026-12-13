@@ -53,7 +53,7 @@ int main() {
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR,3);
     glfwWindowHint(GLFW_OPENGL_PROFILE,GLFW_OPENGL_CORE_PROFILE);
 
-    GLFWwindow* window = glfwCreateWindow(1100,750,"EDITOR 3D",nullptr,nullptr);
+    GLFWwindow* window = glfwCreateWindow(1100,750,"ShadyWoods",nullptr,nullptr);
     if (!window) { glfwTerminate(); return -1; }
     glfwMakeContextCurrent(window);
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
@@ -109,7 +109,9 @@ int main() {
         // 4. CAMERA AND LIGHTING.
         // First-person start: eyes at 1.7 units, looking towards -Z
         // (yaw = -90 degrees), level with the horizon (pitch = 0).
-        camera.setFirstPerson(glm::vec3(0.0f, 1.7f, 45.0f), -90.0f, 0.0f);
+        const float startYaw = -90.0f;
+        const float startPitch = 0.0f;
+        camera.setFirstPerson(glm::vec3(0.0f, 1.7f, 45.0f), startYaw, startPitch);
         camera.fovDegrees = 90.0f;
 
         GuiLayer gui(window, scene, geometries, textures);
@@ -166,6 +168,14 @@ int main() {
                 world.teleportPlayer(camera.position - glm::vec3(0.0f, eyeHeight, 0.0f));
             }
 
+            // R or "Reset visit": player back to the spawn point, camera with the start orientation
+            if (input.resetRequested) {
+                input.resetRequested = false;
+                input.freeCamera = false;
+                world.reset();
+                camera.setFirstPerson(world.player().eyePosition(), startYaw, startPitch);
+            }
+
             wasFreeCamera = input.freeCamera;
             // player and walking
             Player& player = world.player();
@@ -181,7 +191,7 @@ int main() {
             // The camera stays in the player's eyes, except in fly mode.
             if (!input.freeCamera) PlayerController::syncCamera(camera, player);
             // Menu mode: settings panel. Play mode: crosshair and hint only.
-            if (input.menuMode()) gui.draw(renderer, input, world.moon(), world.player().position());
+            if (input.menuMode()) gui.draw(renderer, input, world.moon(), lighting, world.player().position());
             else                  gui.drawPlayHud();
 
             // The moon disc follows the camera and its light follows the disc

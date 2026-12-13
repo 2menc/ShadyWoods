@@ -13,7 +13,6 @@ in vec3 vWorldPosition;
 
 in vec3 vGouraudDiffuse;
 in vec3 vGouraudSpecular;
-in vec3 vGouraudColor;
 
 
 // Final fragment color.
@@ -184,11 +183,4 @@ void main()
         color += computeLight(uLights[i], N, V, vWorldPosition, base.rgb);
 
     FragColor = vec4(color, base.a);
-
-    // Ambient once, then the sum of every light
-    vec3 finalColor = base.rgb * uAmbientIntensity;
-    for (int i = 0; i < uNumLights; ++i)
-        finalColor += computeLight(uLights[i], N, V, vWorldPosition, base.rgb);
-
-    FragColor = vec4(finalColor, base.a);
 }
