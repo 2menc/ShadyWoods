@@ -1,0 +1,278 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[italian]{babel}
+\usepackage{amsmath}
+\usepackage{graphicx}
+
+% figura: se l'immagine non c'e' ancora mostra un riquadro con il nome del file
+\newcommand{\screenshot}[2]{%
+  \begin{figure}[ht]
+    \centering
+    \IfFileExists{#1}%
+      {\includegraphics[width=0.8\textwidth]{#1}}%
+      {\fbox{\parbox[c][4cm][c]{0.7\textwidth}{\centering\texttt{#1}}}}
+    \caption{#2}
+  \end{figure}}
+
+\title{ShadyWoods\\\large Relazione tecnica -- secondo progetto di Computer Graphics}
+\author{Domenico Valente}
+\date{Dicembre 2026}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\section{Introduzione}
+ShadyWoods \`e una foresta notturna esplorabile in prima persona, scritta in C++ con
+OpenGL 3.3 core, GLFW, GLAD, GLM, Assimp, stb\_image e Dear ImGui.
+La scena contiene un terreno a colline generato con Perlin noise, alberi procedurali,
+un capanno e le staccionate del bordo importati da OBJ, un tavolo dentro il capanno,
+la luna, una lanterna e uno skybox a cubemap.
+Di seguito sono descritte le parti richieste dalle specifiche, indicando dove si trovano
+nel codice e come sono state realizzate.
+
+\section{Architettura della scena e trasformazioni}
+\paragraph{Geometria, oggetti e istanze.}
+La classe \texttt{Scene} (\texttt{scene/Scene.h}) separa tre livelli:
+\begin{itemize}
+  \item \texttt{geometries\_}: le mesh sulla GPU (un VAO con quattro VBO e un EBO per
+        ciascuna, \texttt{mesh/Geometry.cpp}), create una sola volta;
+  \item \texttt{Object}: un oggetto della scena con la sua trasformazione globale;
+  \item \texttt{Instance}: una parte dell'oggetto, con trasformazione locale, materiale
+        e solo l'\emph{indice} della geometria che usa.
+\end{itemize}
+Le primitive procedurali (cubo, sfera, cilindro, cono, \dots) sono create una volta in
+\texttt{GeometryLibrary::createDefault} e condivise da tutte le istanze.
+
+\paragraph{Trasformazioni.}
+\texttt{Transform::updateModelMatrix} costruisce la matrice dai parametri TRS e dal pivot:
+\[
+M = T(\mathbf{p})\,T(\mathbf{c})\,R_z R_y R_x\,S\,T(-\mathbf{c}).
+\]
+La matrice finale di una parte (\texttt{Scene::worldMatrix}) \`e
+\[
+M_{world} = M_{object}\cdot M_{norm}\cdot M_{source}\cdot M_{part},
+\]
+dove $M_{norm}$ \`e l'eventuale normalizzazione dell'OBJ e $M_{source}$ la
+trasformazione del nodo Assimp. Le parti condividono quindi la trasformazione
+dell'oggetto e aggiungono la propria.
+
+\paragraph{Mondo.}
+\texttt{World::build} (\texttt{world/World.cpp}) crea nell'ordine: luna, terreno,
+giocatore, un albero di prova, capanno, tavolo, staccionate e foresta. Ogni elemento
+\`e una \texttt{Entity}; alberi, tavolo e staccionate derivano da \texttt{StaticProp},
+che implementa l'interfaccia \texttt{Collidable}, mentre il capanno registra cinque
+\texttt{BoxCollidable} separati, uno per pezzo di parete. Il terreno (\texttt{world/Terrain.cpp}) \`e una
+griglia $51\times51$ su $150\times150$ unit\`a, con altezze
+$h = 20\cdot \mathrm{fbm}(0.02\,x,\,0.02\,z)$ e normali calcolate con le differenze
+centrali. Il capanno viene posato con \texttt{Terrain::findFlatSpot}, che prova punti
+a distanza di 5 unit\`a (lontani almeno 15 dallo spawn) e sceglie quello con la minima
+differenza di altezza fra 9 campioni dell'area.
+
+\section{Oggetto composto e modelli OBJ}
+\paragraph{Tavolo.}
+\texttt{Table::spawn} (\texttt{world/Table.cpp}) crea un solo \texttt{Object}
+``Table'' con sei parti, ognuna con trasformazione locale e materiale diversi:
+\begin{center}
+\small
+\begin{tabular}{lllll}
+\hline
+Parte & Geometria & Posizione & Scala & Spec. / shin. \\
+\hline
+Top & cubo & $(0,\ 0.85,\ 0)$ & $(0.8,\ 0.05,\ 0.5)$ & 0.4 / 32 \\
+Leg1--4 & cubo & $(\pm0.7,\ 0.4,\ \pm0.4)$ & $(0.05,\ 0.4,\ 0.05)$ & 0.05 / 4 \\
+Ball & sfera & $(0.3,\ 1.05,\ 0.1)$ & $0.15$ & 1.0 / 96 \\
+\hline
+\end{tabular}
+\end{center}
+Il tavolo \`e posizionato dentro il capanno, verso la parete di fondo, sul terreno o
+sul pavimento del capanno (il pi\`u alto dei due). Anche gli alberi
+(\texttt{world/Tree.cpp}) sono oggetti composti: tronco e chioma (sfera, coni o rami).
+
+\paragraph{Import OBJ.}
+\texttt{ObjLoader::loadInto} (\texttt{mesh/ObjLoader.cpp}) usa Assimp (tra gli altri con
+\texttt{aiProcess\_Triangulate} e \texttt{aiProcess\_GenSmoothNormals}), visita
+ricorsivamente i nodi accumulando le loro trasformazioni e crea una geometria per ogni
+mesh. I materiali del file \texttt{.mtl} vengono convertiti in
+\texttt{convertMaterial}: \texttt{Kd} $\to$ colore diffuso, \texttt{Ks} $\to$ colore
+speculare, \texttt{Ns} $\to$ shininess, \texttt{map\_Kd} $\to$ texture.
+Sono usati due modelli:
+\begin{itemize}
+  \item \texttt{models/shed.obj}: posizionato sul punto piatto e con una texture diversa
+        per pareti, pavimento e tetto (\texttt{EnvironmentBuilder::createShed});
+        speculare e shininess restano quelli del \texttt{.mtl};
+  \item \texttt{models/fence.obj}: circa 212 segmenti lungo il bordo, scalati di 1.5 e
+        ruotati di $0^\circ$ o $90^\circ$, con i colori di \texttt{fence.mtl}.
+\end{itemize}
+\paragraph{Niente geometrie duplicate.}
+L'OBJ della staccionata \`e caricato solo per il primo segmento; gli altri
+(\texttt{Fence::spawn}) usano \texttt{Scene::duplicateObject}, che copia l'oggetto
+mantenendo gli stessi indici di geometria. In questo modo i circa 212 segmenti usano
+le stesse 4 mesh invece di crearne circa 850.
+
+\section{Telecamera e navigazione}
+La telecamera (\texttt{scene/Camera.cpp}) memorizza due angoli, \emph{yaw} e
+\emph{pitch} (limitato a $\pm 89^\circ$), da cui ricava la direzione di vista
+\[
+\mathbf{f} = (\cos p\cos y,\ \sin p,\ \cos p\sin y).
+\]
+La matrice di vista \`e \texttt{lookAt(position, position + f, up)}; la proiezione
+\`e prospettica (fov $90^\circ$, near 0.1, far 600) e l'aspect ratio viene letto ogni
+frame dalla dimensione del framebuffer, quindi il ridimensionamento della finestra
+non richiede altro.
+
+\begin{itemize}
+  \item \textbf{Mouse} (\texttt{InputController::update}): cursore catturato, la
+        differenza di posizione fra due frame moltiplicata per la sensibilit\`a
+        (0.1$^\circ$/pixel) modifica yaw e pitch. La rotazione \`e indipendente dal
+        movimento e funziona anche quando il giocatore \`e bloccato.
+  \item \textbf{Tastiera} (\texttt{PlayerController::update}): WASD danno una velocit\`a
+        orizzontale lungo la direzione di yaw (4 m/s, doppia con SHIFT), SPACE salta.
+  \item \textbf{Delta time}: \texttt{PhysicsWorld::step} accumula il tempo del frame
+        (limitato a 0.05 s in \texttt{main.cpp})
+        e integra posizione e velocit\`a a passo fisso di $1/120$ s, con gravit\`a
+        $-9.81$; il movimento non dipende quindi dalla frequenza dei frame.
+  \item \textbf{Altezza}: gli occhi sono a 1.7 sopra i piedi; \texttt{Player::resolveContacts}
+        tiene i piedi sul terreno usando \texttt{Terrain::heightAt}, che interpola
+        sugli stessi triangoli disegnati dalla GPU.
+\end{itemize}
+
+\section{Collisioni}
+\paragraph{Rappresentazione.}
+Gli ostacoli usano \emph{axis-aligned bounding box} (\texttt{physics/Colliders.h}):
+\texttt{AABB::fromTransformedBox} trasforma gli 8 vertici della bounding box locale
+della geometria con la matrice di mondo e ne prende minimo e massimo. Il giocatore
+\`e un \emph{cilindro verticale} di raggio 0.35 e altezza 1.8.
+\begin{itemize}
+  \item capanno: un box per ogni pezzo di parete, saltando le parti piatte (il
+        pavimento), cos\`i la porta resta libera (\texttt{Shed::updateColliders});
+  \item alberi: solo il tronco (\texttt{Tree::updateCollider});
+  \item tavolo e staccionate: un box che unisce tutte le parti
+        (\texttt{StaticProp::updateCollider}).
+\end{itemize}
+
+\paragraph{Test di intersezione.}
+Cilindro e box si intersecano se gli intervalli in $y$ si sovrappongono e se, nel piano
+$xz$, il punto del rettangolo pi\`u vicino al centro del cilindro (ottenuto con un
+\emph{clamp} delle coordinate) dista meno del raggio.
+
+\paragraph{Risoluzione del movimento.}
+\texttt{CollisionWorld::resolveMovement} divide lo spostamento desiderato in passi
+lunghi al massimo met\`a del raggio. A ogni passo prova prima lo spostamento in $x$ e
+poi quello in $z$: se il cilindro intersecherebbe un ostacolo, quell'asse viene
+annullato. Annullando un solo asse il giocatore scivola lungo le pareti; negli angoli
+si annullano entrambi e si ferma. Il cilindro mantiene sempre una distanza minima pari
+al raggio dalle superfici.
+
+\section{Illuminazione e materiali}
+\paragraph{Sorgenti luminose.}
+\texttt{LightingSystem} (\texttt{rendering/LightingSystem.cpp}) contiene le luci e le
+invia allo shader ogni frame come array \texttt{uLights[]}. Sono presenti due sorgenti:
+\begin{itemize}
+  \item \textbf{luna}: luce direzionale azzurrina (intensit\`a 0.2); la direzione si
+        modifica dalla GUI e il disco visibile la segue;
+  \item \textbf{lanterna}: luce puntiforme calda (intensit\`a 1.5) con attenuazione
+        \[
+        a = \frac{1}{k_c + k_l\,d + k_q\,d^2},\qquad k_c=1,\ k_l=0.22,\ k_q=0.20.
+        \]
+        Di default segue la telecamera; togliendo ``Follow camera'' compaiono
+        tre slider distinti \textbf{X}, \textbf{Y}, \textbf{Z} (\texttt{GuiLayer::draw})
+        che spostano la luce nel mondo. Ogni luce si pu\`o anche spegnere.
+\end{itemize}
+
+\paragraph{Modello di illuminazione.}
+Nel fragment shader (\texttt{computeLight} in \texttt{shaders/objects.frag}) il colore
+\`e la somma di un termine ambientale e dei contributi delle luci:
+\[
+C = k_a\,\mathbf{c}_d + \sum_i \mathbf{L}_i\, I_i\, a_i
+    \left( \mathbf{c}_d \max(\mathbf{N}\cdot\mathbf{L},0) + \mathbf{c}_s\, s \right),
+\]
+con $\mathbf{c}_d$ colore diffuso del materiale (eventualmente moltiplicato per la
+texture), $\mathbf{c}_s$ colore speculare, $\mathbf{L}_i$ e $I_i$ colore e intensit\`a
+della luce, $k_a = 0.04$. Il termine speculare $s$ si calcola solo se
+$\mathbf{N}\cdot\mathbf{L} > 0$ (altrimenti vale 0) e dipende dal modello scelto:
+\begin{gather*}
+s_{\text{Phong}} = \max(\mathbf{R}\cdot\mathbf{V},0)^{n},\qquad \mathbf{R}=\mathrm{reflect}(-\mathbf{L},\mathbf{N}),\\
+s_{\text{Blinn}} = \max(\mathbf{N}\cdot\mathbf{H},0)^{n},\qquad \mathbf{H}=\frac{\mathbf{L}+\mathbf{V}}{\|\mathbf{L}+\mathbf{V}\|}.
+\end{gather*}
+Il modello si sceglie dalla GUI (``Specular model'', uniform \texttt{uSpecularModel}).
+L'oggetto adatto al confronto \`e la sfera blu sul tavolo (specular 1, $n=96$): con
+Blinn--Phong, a parit\`a di esponente, il riflesso \`e pi\`u ampio e morbido.
+Oggetti diversi hanno materiali diversi (legno del tavolo, gambe opache, alberi
+quasi opachi con $n=2$, capanno con i valori del \texttt{.mtl}).
+
+\section{Modelli di shading}
+La modalit\`a si sceglie per tutta la scena dalla GUI (``Shading mode'') oppure per la
+singola parte dalla scheda Materials; il renderer la passa come \texttt{uShadingMode}.
+Il modello di illuminazione \`e lo stesso, cambia solo \emph{dove} viene valutato:
+\begin{itemize}
+  \item \textbf{Flat}: illuminazione per frammento con la \emph{normale di faccia},
+        calcolata come $\mathrm{normalize}(\partial_x \mathbf{P}\times\partial_y \mathbf{P})$
+        con \texttt{dFdx}/\texttt{dFdy} della posizione nel mondo (girata se opposta alla
+        normale interpolata). Il colore quindi
+        \emph{non} \`e costante sul triangolo quando c'\`e una luce puntiforme, ma la
+        superficie appare sfaccettata.
+  \item \textbf{Gouraud}: la stessa formula valutata nel vertex shader
+        (\texttt{shaders/objects.vert}); le somme diffusa e speculare vengono
+        interpolate durante la rasterizzazione.
+  \item \textbf{Phong}: la normale viene interpolata, rinormalizzata nel fragment shader
+        e l'illuminazione calcolata per frammento.
+\end{itemize}
+Le normali sono trasformate con la \emph{normal matrix}
+$N = (M_{3\times3}^{-1})^{T}$, corretta anche con le scalature non uniformi
+usate per tronchi e gambe del tavolo.
+
+\section{Texture e cubemap}
+\paragraph{Texture 2D.}
+\texttt{Texture2D} (\texttt{rendering/Texture2D.cpp}) carica l'immagine con stb\_image
+(capovolta in verticale per le UV di OpenGL), imposta \texttt{GL\_REPEAT} e le mipmap.
+Le UV arrivano dal vertex shader e il fragment shader campiona con un
+\texttt{sampler2D} alle coordinate $\mathbf{uv}\cdot\mathbf{t}$, dove $\mathbf{t}$ \`e
+il fattore di tiling del materiale. Il colore della texture moltiplica il colore
+diffuso \emph{prima} dell'illuminazione, quindi si integra con luci e materiale.
+Sono texturizzate pareti, pavimento e tetto del capanno e la luna. Le UV di
+\texttt{shed.obj} arrivano fino a 4.5, quindi la texture del legno \`e ripetuta
+(tiling); il fattore di tiling si pu\`o cambiare anche dalla GUI.
+
+\paragraph{Skybox.}
+\texttt{Skybox} (\texttt{rendering/Skybox.h}) carica sei immagini nelle facce
+$+X,-X,+Y,-Y,+Z,-Z$ di una \texttt{GL\_TEXTURE\_CUBE\_MAP}, senza capovolgerle e con
+\texttt{GL\_CLAMP\_TO\_EDGE}. Il cubo viene disegnato per primo:
+\begin{itemize}
+  \item dalla matrice di vista si toglie la traslazione ($\mathrm{mat4}(\mathrm{mat3}(V))$),
+        cos\`i il cielo non si sposta con la telecamera e appare infinitamente lontano;
+  \item il vertex shader scrive \texttt{gl\_Position = clip.xyww}, cio\`e profondit\`a 1;
+  \item con \texttt{glDepthFunc(GL\_LEQUAL)} e la scrittura nel depth buffer disattivata
+        lo skybox resta dietro a tutti gli oggetti;
+  \item il fragment shader campiona un \texttt{samplerCube} con la direzione del vertice
+        e moltiplica il colore per una tinta blu scura (\texttt{uTint}) per l'effetto notte.
+\end{itemize}
+
+\section{Interfaccia e robustezza}
+\begin{itemize}
+  \item I comandi sono mostrati a schermo durante il gioco e descritti nel file
+        \texttt{commands.md}. TAB apre il menu ImGui con i controlli di rendering.
+  \item \textbf{Reset della visita}: il tasto R o il bottone ``Reset visit'' impostano
+        \texttt{resetRequested}; \texttt{main.cpp} riporta il giocatore al punto di
+        partenza (\texttt{World::reset}) e la telecamera all'orientamento iniziale.
+        ESC chiude l'applicazione.
+  \item \textbf{Errori di caricamento}: se mancano un OBJ o una texture
+        (\texttt{EnvironmentBuilder}) il programma lo segnala e continua senza quel
+        modello o con il colore del materiale; per lo skybox viene usato un colore di
+        ripiego. Gli errori degli shader generano un'eccezione catturata in
+        \texttt{main}, che stampa il messaggio e chiude in modo regolare.
+  \item I percorsi delle risorse sono relativi alla cartella del progetto.
+  \item La telecamera libera (\emph{fly}) serve solo per il debug e non usa le
+        collisioni.
+\end{itemize}
+
+\section{Immagini}
+\screenshot{img/overview.png}{Vista della foresta con skybox e luna.}
+\screenshot{img/table.png}{Tavolo composto nel capanno, con la sfera lucida.}
+\screenshot{img/shading.png}{Confronto Flat, Gouraud e Phong.}
+\screenshot{img/specular.png}{Confronto Phong e Blinn--Phong sulla sfera.}
+\screenshot{img/gui.png}{Pannello con le luci (slider X, Y, Z) e i modelli di shading.}
+
+\end{document}
