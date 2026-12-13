@@ -91,7 +91,9 @@ GuiLayer::GuiLayer(GLFWwindow* window, Scene& scene,
     ImGui::CreateContext();
     ImGui::StyleColorsDark();
 #ifdef _WIN32
-    ImGui::GetIO().Fonts->AddFontFromFileTTF("C:/Windows/Fonts/segoeui.ttf", 19.0f);
+    // system font, if it is missing ImGui keeps its default one
+    if (std::filesystem::exists("C:/Windows/Fonts/segoeui.ttf"))
+        ImGui::GetIO().Fonts->AddFontFromFileTTF("C:/Windows/Fonts/segoeui.ttf", 19.0f);
 #endif
     ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui_ImplOpenGL3_Init("#version 330 core");
