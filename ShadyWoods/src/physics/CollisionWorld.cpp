@@ -21,9 +21,8 @@ void CollisionWorld::remove(const Collidable& collidable) {
 }
 
 void CollisionWorld::clear() {
-    for (auto it = this->collidables_.begin(); it != collidables_.end(); ++it) {
-        this->collidables_.erase(it);
-    }
+    // erase() inside the loop breaks the iterator, clear() removes everything at once
+    collidables_.clear();
 }
 
 bool CollisionWorld::collides(const Collider& shape, const Collidable* ignore) const {
