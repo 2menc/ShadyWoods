@@ -16,7 +16,7 @@
     \caption{#2}
   \end{figure}}
 
-\title{ShadyWoods\\\large Relazione tecnica -- secondo progetto di Computer Graphics}
+\title{Progetto Computer Graphics \#2\\\large Relazione tecnica}
 \author{Domenico Valente}
 \date{Dicembre 2026}
 
@@ -25,13 +25,11 @@
 \maketitle
 
 \section{Introduzione}
-ShadyWoods \`e una foresta notturna esplorabile in prima persona, scritta in C++ con
+E' ambientato in una foresta notturna esplorabile in prima persona, scritta in C++ con
 OpenGL 3.3 core, GLFW, GLAD, GLM, Assimp, stb\_image e Dear ImGui.
-La scena contiene un terreno a colline generato con Perlin noise, alberi procedurali,
-un capanno e le staccionate del bordo importati da OBJ, un tavolo dentro il capanno,
-la luna, una lanterna e uno skybox a cubemap.
-Di seguito sono descritte le parti richieste dalle specifiche, indicando dove si trovano
-nel codice e come sono state realizzate.
+La scena contiene un terreno collidibile. La generazione degli alberi e le altezze del terreno sono
+regolate da rumore generato proceduralmente.\\
+Un capanno, le staccionate del bordo e un tavolo dentro il capanno sono modelli OBJ.
 
 \section{Architettura della scena e trasformazioni}
 \paragraph{Geometria, oggetti e istanze.}
@@ -47,17 +45,7 @@ Le primitive procedurali (cubo, sfera, cilindro, cono, \dots) sono create una vo
 \texttt{GeometryLibrary::createDefault} e condivise da tutte le istanze.
 
 \paragraph{Trasformazioni.}
-\texttt{Transform::updateModelMatrix} costruisce la matrice dai parametri TRS e dal pivot:
-\[
-M = T(\mathbf{p})\,T(\mathbf{c})\,R_z R_y R_x\,S\,T(-\mathbf{c}).
-\]
-La matrice finale di una parte (\texttt{Scene::worldMatrix}) \`e
-\[
-M_{world} = M_{object}\cdot M_{norm}\cdot M_{source}\cdot M_{part},
-\]
-dove $M_{norm}$ \`e l'eventuale normalizzazione dell'OBJ e $M_{source}$ la
-trasformazione del nodo Assimp. Le parti condividono quindi la trasformazione
-dell'oggetto e aggiungono la propria.
+\texttt{Transform::updateModelMatrix} costruisce la matrice dai parametri TRS.
 
 \paragraph{Mondo.}
 \texttt{World::build} (\texttt{world/World.cpp}) crea nell'ordine: luna, terreno,
@@ -66,10 +54,7 @@ giocatore, un albero di prova, capanno, tavolo, staccionate e foresta. Ogni elem
 che implementa l'interfaccia \texttt{Collidable}, mentre il capanno registra cinque
 \texttt{BoxCollidable} separati, uno per pezzo di parete. Il terreno (\texttt{world/Terrain.cpp}) \`e una
 griglia $51\times51$ su $150\times150$ unit\`a, con altezze
-$h = 20\cdot \mathrm{fbm}(0.02\,x,\,0.02\,z)$ e normali calcolate con le differenze
-centrali. Il capanno viene posato con \texttt{Terrain::findFlatSpot}, che prova punti
-a distanza di 5 unit\`a (lontani almeno 15 dallo spawn) e sceglie quello con la minima
-differenza di altezza fra 9 campioni dell'area.
+$h$.
 
 \section{Oggetto composto e modelli OBJ}
 \paragraph{Tavolo.}
@@ -87,27 +72,10 @@ Ball & sfera & $(0.3,\ 1.05,\ 0.1)$ & $0.15$ & 1.0 / 96 \\
 \hline
 \end{tabular}
 \end{center}
-Il tavolo \`e posizionato dentro il capanno, verso la parete di fondo, sul terreno o
-sul pavimento del capanno (il pi\`u alto dei due). Anche gli alberi
-(\texttt{world/Tree.cpp}) sono oggetti composti: tronco e chioma (sfera, coni o rami).
+Anche gli alberi (\texttt{world/Tree.cpp}) sono oggetti composti: tronco e chioma (sfera, coni o rami).
 
-\paragraph{Import OBJ.}
-\texttt{ObjLoader::loadInto} (\texttt{mesh/ObjLoader.cpp}) usa Assimp (tra gli altri con
-\texttt{aiProcess\_Triangulate} e \texttt{aiProcess\_GenSmoothNormals}), visita
-ricorsivamente i nodi accumulando le loro trasformazioni e crea una geometria per ogni
-mesh. I materiali del file \texttt{.mtl} vengono convertiti in
-\texttt{convertMaterial}: \texttt{Kd} $\to$ colore diffuso, \texttt{Ks} $\to$ colore
-speculare, \texttt{Ns} $\to$ shininess, \texttt{map\_Kd} $\to$ texture.
-Sono usati due modelli:
-\begin{itemize}
-  \item \texttt{models/shed.obj}: posizionato sul punto piatto e con una texture diversa
-        per pareti, pavimento e tetto (\texttt{EnvironmentBuilder::createShed});
-        speculare e shininess restano quelli del \texttt{.mtl};
-  \item \texttt{models/fence.obj}: circa 212 segmenti lungo il bordo, scalati di 1.5 e
-        ruotati di $0^\circ$ o $90^\circ$, con i colori di \texttt{fence.mtl}.
-\end{itemize}
 \paragraph{Niente geometrie duplicate.}
-L'OBJ della staccionata \`e caricato solo per il primo segmento; gli altri
+Gli'OBJ (inclusi quelli della staccionata) \`vengono caricati solo per il primo segmento; gli altri
 (\texttt{Fence::spawn}) usano \texttt{Scene::duplicateObject}, che copia l'oggetto
 mantenendo gli stessi indici di geometria. In questo modo i circa 212 segmenti usano
 le stesse 4 mesh invece di crearne circa 850.
@@ -140,7 +108,6 @@ non richiede altro.
 \end{itemize}
 
 \section{Collisioni}
-\paragraph{Rappresentazione.}
 Gli ostacoli usano \emph{axis-aligned bounding box} (\texttt{physics/Colliders.h}):
 \texttt{AABB::fromTransformedBox} trasforma gli 8 vertici della bounding box locale
 della geometria con la matrice di mondo e ne prende minimo e massimo. Il giocatore
@@ -171,9 +138,9 @@ al raggio dalle superfici.
 \texttt{LightingSystem} (\texttt{rendering/LightingSystem.cpp}) contiene le luci e le
 invia allo shader ogni frame come array \texttt{uLights[]}. Sono presenti due sorgenti:
 \begin{itemize}
-  \item \textbf{luna}: luce direzionale azzurrina (intensit\`a 0.2); la direzione si
+  \item \textbf{luna}: luce direzionale (intensit\`a 0.2); la direzione si
         modifica dalla GUI e il disco visibile la segue;
-  \item \textbf{lanterna}: luce puntiforme calda (intensit\`a 1.5) con attenuazione
+  \item \textbf{lanterna}: luce puntiforme (intensit\`a 1.5) con attenuazione
         \[
         a = \frac{1}{k_c + k_l\,d + k_q\,d^2},\qquad k_c=1,\ k_l=0.22,\ k_q=0.20.
         \]
@@ -238,22 +205,12 @@ Sono texturizzate pareti, pavimento e tetto del capanno e la luna. Le UV di
 
 \paragraph{Skybox.}
 \texttt{Skybox} (\texttt{rendering/Skybox.h}) carica sei immagini nelle facce
-$+X,-X,+Y,-Y,+Z,-Z$ di una \texttt{GL\_TEXTURE\_CUBE\_MAP}, senza capovolgerle e con
-\texttt{GL\_CLAMP\_TO\_EDGE}. Il cubo viene disegnato per primo:
-\begin{itemize}
-  \item dalla matrice di vista si toglie la traslazione ($\mathrm{mat4}(\mathrm{mat3}(V))$),
-        cos\`i il cielo non si sposta con la telecamera e appare infinitamente lontano;
-  \item il vertex shader scrive \texttt{gl\_Position = clip.xyww}, cio\`e profondit\`a 1;
-  \item con \texttt{glDepthFunc(GL\_LEQUAL)} e la scrittura nel depth buffer disattivata
-        lo skybox resta dietro a tutti gli oggetti;
-  \item il fragment shader campiona un \texttt{samplerCube} con la direzione del vertice
-        e moltiplica il colore per una tinta blu scura (\texttt{uTint}) per l'effetto notte.
-\end{itemize}
+$+X,-X,+Y,-Y,+Z,-Z$ di una \texttt{GL\_TEXTURE\_CUBE\_MAP}.
 
 \section{Interfaccia e robustezza}
 \begin{itemize}
   \item I comandi sono mostrati a schermo durante il gioco e descritti nel file
-        \texttt{commands.md}. TAB apre il menu ImGui con i controlli di rendering.
+        \texttt{README.md}. TAB apre il menu ImGui con i controlli di rendering.
   \item \textbf{Reset della visita}: il tasto R o il bottone ``Reset visit'' impostano
         \texttt{resetRequested}; \texttt{main.cpp} riporta il giocatore al punto di
         partenza (\texttt{World::reset}) e la telecamera all'orientamento iniziale.
@@ -261,13 +218,14 @@ $+X,-X,+Y,-Y,+Z,-Z$ di una \texttt{GL\_TEXTURE\_CUBE\_MAP}, senza capovolgerle e
   \item \textbf{Errori di caricamento}: se mancano un OBJ o una texture
         (\texttt{EnvironmentBuilder}) il programma lo segnala e continua senza quel
         modello o con il colore del materiale; per lo skybox viene usato un colore di
-        ripiego. Gli errori degli shader generano un'eccezione catturata in
-        \texttt{main}, che stampa il messaggio e chiude in modo regolare.
+        fallback. Gli errori degli shader generano un'eccezione che stampa il messaggio 
+        e chiude il programma in modo regolare.
   \item I percorsi delle risorse sono relativi alla cartella del progetto.
-  \item La telecamera libera (\emph{fly}) serve solo per il debug e non usa le
+  \item La telecamera free roam serve solo per il debug e non usa le
         collisioni.
 \end{itemize}
 
+\newpage
 \section{Immagini}
 \screenshot{img/overview.png}{Vista della foresta con skybox e luna.}
 \screenshot{img/table.png}{Tavolo composto nel capanno, con la sfera lucida.}
