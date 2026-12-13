@@ -22,7 +22,14 @@ std::size_t EnvironmentBuilder::createFence(
 ) {
     TextureLibrary textures;
 
-    ObjLoader::loadInto(scene, textures, "models/fence.obj", false);
+    try {
+        ObjLoader::loadInto(scene, textures, "models/fence.obj", false);
+    }
+    catch (const std::exception& e) {
+        // the program goes on without the fence: empty Object, no collider
+        std::cerr << "Fence: " << e.what() << '\n';
+        return scene.addObject("Fence");
+    }
 
     return scene.objectCount() - 1;
 }
@@ -32,26 +39,34 @@ std::size_t EnvironmentBuilder::createShed(
 ) {
     TextureLibrary textures;
 
-    ObjLoader::loadInto(scene, textures, "models/shed.obj", false);
+    try {
+        ObjLoader::loadInto(scene, textures, "models/shed.obj", false);
+    }
+    catch (const std::exception& e) {
+        std::cerr << "Shed: " << e.what() << '\n';
+        return scene.addObject("Shed");
+    }
 
     const std::size_t shed = scene.objectCount() - 1;
 
     for (Instance& part : scene.object(shed).instances) {
-        std::shared_ptr<Texture2D> wood;
-
+        std::string path = "textures/shed/shedWood.png";
         if (part.name == "Floor") {
-            wood = textures.load("textures/shed/shedFloor.png");
+            path = "textures/shed/shedFloor.png";
         }
         else if (part.name == "Roof") {
-            wood = textures.load("textures/shed/shedRoof.png");
-        }
-        else {
-            wood = textures.load("textures/shed/shedWood.png");
+            path = "textures/shed/shedRoof.png";
         }
 
-        part.material.diffuseTexture = wood;
-        part.material.useTexture = true;
-        part.material.diffuseColor = glm::vec3(1.0f);   // white: show the image with its own colors
+        try {
+            part.material.diffuseTexture = textures.load(path);
+            part.material.useTexture = true;
+            part.material.diffuseColor = glm::vec3(1.0f);   // white: show the image with its own colors
+        }
+        catch (const std::exception& e) {
+            // missing image: the part keeps the color of shed.mtl
+            std::cerr << "Shed: " << e.what() << '\n';
+        }
     }
 
     return shed;
@@ -66,11 +81,17 @@ std::size_t EnvironmentBuilder::createMoon(
     std::size_t moon = scene.addObject("Moon");
     scene.addPart(moon, sphereGeometry, "Disc");
 
-    std::shared_ptr<Texture2D> moonTexture = textures.load("textures/moon.png");   // loaded once
+    std::shared_ptr<Texture2D> moonTexture;   // loaded once
+    try {
+        moonTexture = textures.load("textures/moon.png");
+    }
+    catch (const std::exception& e) {
+        std::cerr << "Moon: " << e.what() << '\n';   // the disc stays white
+    }
 
     for (Instance& part : scene.object(moon).instances) {
         part.material.diffuseTexture = moonTexture;
-        part.material.useTexture = true;
+        part.material.useTexture = static_cast<bool>(moonTexture);
         part.material.diffuseColor = glm::vec3(0.7f);   // a little bit darker
     }
     return moon;

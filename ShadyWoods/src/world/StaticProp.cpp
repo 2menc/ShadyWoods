@@ -39,6 +39,8 @@ void StaticProp::updateCollider(const Scene& scene) {
     if (! first) {
         collider_.box = combined;
     }
+    // no visible parts (e.g. model not loaded): nothing to hit
+    setCollisionEnabled(!first);
 }
 
 void StaticProp::applyPlacement(Scene& scene) const {
