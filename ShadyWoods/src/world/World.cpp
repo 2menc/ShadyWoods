@@ -19,6 +19,10 @@ void World::build(Scene& scene, const GeometryLibrary& geometries) {
     moon_.spawn(scene, geometries);   // first: lower index than the trees, never shifted by clearForest
 
     terrain_.build(scene, &terrainNoise_);
+
+    // in the constructor the terrain was not built yet (heightAt = 0): spawn on the real ground now
+    player_.setSpawnPoint(glm::vec3(playerPos.x, terrain_.heightAt(playerPos.x, playerPos.y) + 1.0f, playerPos.y));
+    player_.respawn();
     player_.spawn(scene, geometries);
 
     collisions_.add(player_);
@@ -26,7 +30,7 @@ void World::build(Scene& scene, const GeometryLibrary& geometries) {
     
     // entities
     auto tree = std::make_unique<Tree>(TreeType::Round);
-    tree->place(glm::vec3(3.0f, 0.0f, 38.0f), 30.0f, 1.0f);
+    tree->place(glm::vec3(3.0f, terrain_.heightAt(3.0f, 38.0f), 38.0f), 30.0f, 1.0f);
     addEntity(std::move(tree), scene, geometries);
 
     // shed
@@ -47,7 +51,11 @@ void World::build(Scene& scene, const GeometryLibrary& geometries) {
 
     // table inside the shed, near the back wall (the door is on the front side)
     auto table = std::make_unique<Table>();
-    table->place(shedPtr->position_ + glm::vec3(0.0f, 0.0f, -0.9f));
+    // the shed is placed on the lowest point of its area: the table stands on the ground
+    // or on the shed floor (0.04 thick), whichever is higher
+    glm::vec3 tablePos = shedPtr->position_ + glm::vec3(0.0f, 0.0f, -0.9f);
+    tablePos.y = std::max(terrain_.heightAt(tablePos.x, tablePos.z), shedPtr->position_.y + 0.04f);
+    table->place(tablePos);
     addEntity(std::move(table), scene, geometries);
 
     // fences along the border

@@ -49,6 +49,8 @@ public:
 
     // Back to the spawn point with zero velocity (visit reset).
     void respawn();
+    // Changes the spawn point (the terrain height is known only after it is built).
+    void setSpawnPoint(const glm::vec3& feet) { spawnFeet_ = feet; }
 
     glm::vec3 eyePosition() const;
     bool onGround() const { return onGround_; }
