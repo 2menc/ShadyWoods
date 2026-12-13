@@ -6,6 +6,7 @@
 #include "world/Tree.h"
 #include "world/Shed.h"
 #include "world/Fence.h"
+#include "world/Table.h"
 #include <algorithm>
 #include <functional>
 
@@ -34,6 +35,11 @@ void World::build(Scene& scene, const GeometryLibrary& geometries) {
     Shed* shedPtr = shed.get();
     addEntity(std::move(shed), scene, geometries);
     shedPtr->registerColliders(collisions_);
+
+    // table inside the shed, near the back wall (the door is on the front side)
+    auto table = std::make_unique<Table>();
+    table->place(shedPtr->position_ + glm::vec3(0.0f, 0.0f, -0.9f));
+    addEntity(std::move(table), scene, geometries);
 
     // fences along the border
     const float fenceScale = 1.5f;              // n x the model size
