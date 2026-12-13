@@ -59,7 +59,7 @@ private:
     std::array<std::size_t,7> geometryIds_;
     std::array<int,7> counters_{};
     glm::vec4 background_{0.024f, 0.035f, 0.055f, 1.0f};
-    bool wireframe_=false, showAnchor_=false, showCubemap_=false, navigationMode_=false;
+    bool wireframe_=false, showAnchor_=false, showCubemap_=true, navigationMode_=false;
     int selected_=-1;
     int type_=0;
     int partIndex_=0;
