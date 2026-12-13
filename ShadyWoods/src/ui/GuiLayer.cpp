@@ -80,7 +80,7 @@ bool copyPath(char* dst, std::size_t capacity, const std::string& value) {
 }
 }
 GuiLayer::GuiLayer(GLFWwindow* window, Scene& scene,
-                   const const GeometryLibrary& geometries, TextureLibrary& textures)
+                   const GeometryLibrary& geometries, TextureLibrary& textures)
     : scene_(scene), textures_(textures), 
         geometryIds_{geometries.cube, geometries.plane, geometries.pyramid,
                    geometries.sphere, geometries.torus, geometries.cylinder,
