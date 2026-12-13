@@ -81,6 +81,11 @@ void InputController::update(GLFWwindow* window, Camera& camera, Scene& scene,
     if (tab && !s.previousTab && !io.WantTextInput) setMenuMode(window, !s.menuMode);
     s.previousTab = tab;
 
+    // R: back to the start of the visit, one reset per key press (not while typing)
+    const bool reset = glfwGetKey(window, GLFW_KEY_R) == GLFW_PRESS;
+    if (reset && !s.previousReset && !io.WantTextInput) resetRequested = true;
+    s.previousReset = reset;
+
     if (s.menuMode) {
         updateMenuMouse(window);
         // Free camera: the world can be explored with the cursor released,

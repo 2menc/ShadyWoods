@@ -358,6 +358,8 @@ void GuiLayer::draw(Renderer& renderer, InputController& input, Moon& moon,
             ImGui::SeparatorText("First-person navigation");
             ImGui::SliderFloat("Mouse sensitivity", &input.mouseSensitivity, 0.02f, 0.5f, "%.2f deg/px");
             ImGui::Checkbox("Free camera (fly)", &input.freeCamera);
+            ImGui::SameLine();
+            if (ImGui::Button("Reset visit")) input.resetRequested = true;
             if (input.freeCamera) {
                 ImGui::SameLine();
                 ImGui::TextDisabled("Q/E: up/down");
@@ -365,7 +367,7 @@ void GuiLayer::draw(Renderer& renderer, InputController& input, Moon& moon,
                 ImGui::SliderFloat("Fly speed", &input.flySpeed, 1.0f, 40.0f, "%.1f u/s");
             }
             ImGui::Separator();
-            ImGui::TextWrapped("TAB: back to the game | Mouse: look | WASD: walk | SHIFT: run | Q/E: up/down (free camera) | ESC: quit");
+            ImGui::TextWrapped("TAB: back to the game | Mouse: look | WASD: walk | SHIFT: run | SPACE: jump | Q/E: up/down (free camera) | R: reset visit | ESC: quit");
             ImGui::EndTabItem();
         }
         // After picking, the parts tab is opened automatically.
@@ -399,7 +401,7 @@ void GuiLayer::drawPlayHud() const {
     overlay->AddLine(ImVec2(center.x - size, center.y), ImVec2(center.x + size, center.y), color, 2.0f);
     overlay->AddLine(ImVec2(center.x, center.y - size), ImVec2(center.x, center.y + size), color, 2.0f);
     // Hint in the top-left corner.
-    const char* hint = "TAB: settings   |   WASD: walk   SHIFT: run   ESC: quit";
+    const char* hint = "TAB: settings   |   WASD: walk   SHIFT: run   SPACE: jump   R: reset   ESC: quit";
     const ImVec2 position(viewport->Pos.x + 12.0f, viewport->Pos.y + 10.0f);
     overlay->AddText(ImVec2(position.x + 1.0f, position.y + 1.0f), shadow, hint);
     overlay->AddText(position, IM_COL32(235, 235, 235, 230), hint);

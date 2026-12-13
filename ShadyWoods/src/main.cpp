@@ -109,7 +109,9 @@ int main() {
         // 4. CAMERA AND LIGHTING.
         // First-person start: eyes at 1.7 units, looking towards -Z
         // (yaw = -90 degrees), level with the horizon (pitch = 0).
-        camera.setFirstPerson(glm::vec3(0.0f, 1.7f, 45.0f), -90.0f, 0.0f);
+        const float startYaw = -90.0f;
+        const float startPitch = 0.0f;
+        camera.setFirstPerson(glm::vec3(0.0f, 1.7f, 45.0f), startYaw, startPitch);
         camera.fovDegrees = 90.0f;
 
         GuiLayer gui(window, scene, geometries, textures);
@@ -164,6 +166,14 @@ int main() {
             if (wasFreeCamera && !input.freeCamera) {
                 const float eyeHeight = world.player().settings.eyeHeight;
                 world.teleportPlayer(camera.position - glm::vec3(0.0f, eyeHeight, 0.0f));
+            }
+
+            // R or "Reset visit": player back to the spawn point, camera with the start orientation
+            if (input.resetRequested) {
+                input.resetRequested = false;
+                input.freeCamera = false;
+                world.reset();
+                camera.setFirstPerson(world.player().eyePosition(), startYaw, startPitch);
             }
 
             wasFreeCamera = input.freeCamera;
