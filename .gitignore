@@ -367,5 +367,11 @@ FodyWeavers.xsd
 #! don't ignore .obj models
 !*/models/*.obj
 
-
+# imgui files
 imgui.ini
+
+# latex temp files
+*.gz
+*.aux
+*latex*
+*.fls
