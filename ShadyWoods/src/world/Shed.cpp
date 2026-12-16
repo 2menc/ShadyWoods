@@ -53,6 +53,8 @@ void Shed::updateColliders(const Scene& scene) {
 
         // Flat parts (floor) would block the door: the player stands inside them
         if (worldBox.max.y - worldBox.min.y < 0.3f) continue;
+        // The box of the door frame covers the whole opening: it would close the door
+        if (part.name == "Door_Frame") continue;
 
         walls_[wallCount_].setBox(worldBox);
         wallCount_++;

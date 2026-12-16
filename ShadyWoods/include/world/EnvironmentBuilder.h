@@ -10,10 +10,7 @@ class EnvironmentBuilder {
 public:
 
     static std::size_t createTree(
-        Scene& scene,
-        std::size_t cylinderGeometry,
-        std::size_t sphereGeometry,
-        std::size_t coneGeometry
+        Scene& scene
     );
 
     static std::size_t createFence(
@@ -22,12 +19,6 @@ public:
 
     static std::size_t createShed(
         Scene& scene
-    );
-
-    static std::size_t createGround(
-        Scene& scene,
-        std::size_t planeGeometry,
-        float size
     );
 
     static std::size_t createMoon(
