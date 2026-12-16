@@ -54,12 +54,6 @@
     <Filter Include="Source Files\physics">
       <UniqueIdentifier>{51d05a00-2f87-4fe7-b0d3-dab73917ecb9}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Header Files\core">
-      <UniqueIdentifier>{cc90df97-4a7e-49e5-b5b2-6eca90314cc1}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source Files\core">
-      <UniqueIdentifier>{53f45d3d-8175-4067-89cd-6ecff7220e8f}</UniqueIdentifier>
-    </Filter>
     <Filter Include="shaders">
       <UniqueIdentifier>{ffc1c9c5-1339-4e07-905e-d71a0719ba81}</UniqueIdentifier>
     </Filter>
@@ -170,9 +164,6 @@
     <ClCompile Include="src\world\Tree.cpp">
       <Filter>Source Files\world</Filter>
     </ClCompile>
-    <ClCompile Include="src\world\Wall.cpp">
-      <Filter>Source Files\world</Filter>
-    </ClCompile>
     <ClCompile Include="src\world\Fence.cpp">
       <Filter>Source Files\world</Filter>
     </ClCompile>
@@ -194,14 +185,8 @@
     <ClCompile Include="src\input\PlayerController.cpp">
       <Filter>Source Files\input</Filter>
     </ClCompile>
-    <ClCompile Include="src\input\FreeCameraController.cpp">
-      <Filter>Source Files\input</Filter>
-    </ClCompile>
     <ClCompile Include="src\rendering\LightingSystem.cpp">
       <Filter>Source Files\rendering</Filter>
-    </ClCompile>
-    <ClCompile Include="src\core\Application.cpp">
-      <Filter>Source Files\core</Filter>
     </ClCompile>
     <ClCompile Include="src\world\Moon.cpp">
       <Filter>Source Files\world</Filter>
@@ -655,9 +640,6 @@
     <ClInclude Include="include\world\Tree.h">
       <Filter>Header Files\world</Filter>
     </ClInclude>
-    <ClInclude Include="include\world\Wall.h">
-      <Filter>Header Files\world</Filter>
-    </ClInclude>
     <ClInclude Include="include\world\Fence.h">
       <Filter>Header Files\world</Filter>
     </ClInclude>
@@ -679,17 +661,11 @@
     <ClInclude Include="include\input\PlayerController.h">
       <Filter>Header Files\input</Filter>
     </ClInclude>
-    <ClInclude Include="include\input\FreeCameraController.h">
-      <Filter>Header Files\input</Filter>
-    </ClInclude>
     <ClInclude Include="include\rendering\Light.h">
       <Filter>Header Files\rendering</Filter>
     </ClInclude>
     <ClInclude Include="include\rendering\LightingSystem.h">
       <Filter>Header Files\rendering</Filter>
-    </ClInclude>
-    <ClInclude Include="include\core\Application.h">
-      <Filter>Header Files\core</Filter>
     </ClInclude>
     <ClInclude Include="include\world\Moon.h">
       <Filter>Header Files\world</Filter>
