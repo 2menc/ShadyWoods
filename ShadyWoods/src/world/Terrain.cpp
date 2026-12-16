@@ -59,17 +59,6 @@ float Terrain::heightAt(float x, float z) const {
         return ha + tx * (hb - ha) + tz * (hc - ha);
     return hd + (1.0f - tx) * (hc - hd) + (1.0f - tz) * (hb - hd);
 }
-glm::vec3 Terrain::normalAt(float x, float z) const {
-    // TODO: N = normalize(-dh/dx, 1, -dh/dz) with central differences.
-    (void)x; (void)z;
-    return glm::vec3(0.0f, 1.0f, 0.0f);
-}
-
-bool Terrain::contains(float x, float z) const {
-    // TODO: |x| and |z| must not exceed settings_.size / 2.
-    (void)x; (void)z;
-    return true;
-}
 
 void Terrain::sampleHeights(const PerlinNoise* noise) {
     const int res = settings_.resolution;

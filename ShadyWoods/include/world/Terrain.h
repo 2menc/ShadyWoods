@@ -37,10 +37,6 @@ public:
 
     // Ground height at world (x, z).
     float heightAt(float x, float z) const;
-    // Ground normal at world (x, z), from finite differences of heightAt().
-    glm::vec3 normalAt(float x, float z) const;
-    // True if (x, z) lies inside the terrain square.
-    bool contains(float x, float z) const;
 
     TerrainSettings& settings() { return settings_; }
     const TerrainSettings& settings() const { return settings_; }
