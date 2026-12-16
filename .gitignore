@@ -375,3 +375,10 @@ imgui.ini
 *.aux
 *latex*
 *.fls
+
+
+# !
+# ! SUBMISSION
+# !
+report/*
+!report/main.pdf
