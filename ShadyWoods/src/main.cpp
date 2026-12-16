@@ -37,6 +37,10 @@ int main() {
     glfwSwapInterval(1);
     glEnable(GL_DEPTH_TEST);
 
+    glEnable(GL_CULL_FACE);
+    glCullFace(GL_BACK); // back face culling: culling on hidden object sides
+    glFrontFace(GL_CCW); // clipping: culling on objs that are outside of the screen
+
     // The try block also acts as a scope: OpenGL resources are destroyed
     // before the GLFW context. Any uncaught error is reported instead of abort().
     try {
