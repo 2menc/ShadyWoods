@@ -39,7 +39,10 @@ int main() {
 
     glEnable(GL_CULL_FACE);
     glCullFace(GL_BACK); // back face culling: culling on hidden object sides
-    glFrontFace(GL_CCW); // clipping: culling on objs that are outside of the screen
+    glFrontFace(GL_CCW); // clipping: culling on objs that are outside of the screen 
+
+    glfwWindowHint(GLFW_SAMPLES, 4);   // MSAA: 4 samples per pixel
+    glEnable(GL_MULTISAMPLE);
 
     // The try block also acts as a scope: OpenGL resources are destroyed
     // before the GLFW context. Any uncaught error is reported instead of abort().
