@@ -22,9 +22,12 @@
 int main() {
     // 1. Window and OpenGL context initialization.
     if (!glfwInit()) return -1;
+
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR,3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR,3);
     glfwWindowHint(GLFW_OPENGL_PROFILE,GLFW_OPENGL_CORE_PROFILE);
+
+    glfwWindowHint(GLFW_SAMPLES, 4);   // MSAA: 4 samples per pixel
 
     GLFWwindow* window = glfwCreateWindow(1100,750,"ShadyWoods",nullptr,nullptr);
     if (!window) { glfwTerminate(); return -1; }
@@ -37,12 +40,11 @@ int main() {
     glfwSwapInterval(1);
     glEnable(GL_DEPTH_TEST);
 
+    glEnable(GL_MULTISAMPLE);
+
     glEnable(GL_CULL_FACE);
     glCullFace(GL_BACK); // back face culling: culling on hidden object sides
     glFrontFace(GL_CCW); // clipping: culling on objs that are outside of the screen 
-
-    glfwWindowHint(GLFW_SAMPLES, 4);   // MSAA: 4 samples per pixel
-    glEnable(GL_MULTISAMPLE);
 
     // The try block also acts as a scope: OpenGL resources are destroyed
     // before the GLFW context. Any uncaught error is reported instead of abort().
