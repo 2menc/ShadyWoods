@@ -23,8 +23,9 @@ public:
     void registerColliders(CollisionWorld& world);
     void unregisterColliders(CollisionWorld& world);
 
-    // Back, left, right and the two front pieces beside the door.
-    static constexpr std::size_t WallPieces = 5;
+    // Maximum number of boxes: one per part of shed.obj (walls, door header,
+    // gables, roof), floor and door frame excluded.
+    static constexpr std::size_t WallPieces = 10;
 
     glm::vec3 position_{ 0.0f };
 
@@ -32,7 +33,7 @@ private:
     // Recomputes the world box of every wall piece from the scene Object.
     void updateColliders(const Scene& scene);
 
-    int wallCount_;
+    std::size_t wallCount_ = 0;
     std::array<BoxCollidable, WallPieces> walls_{};
     float yawDegrees_ = 0.0f;
 };
