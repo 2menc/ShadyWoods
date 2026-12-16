@@ -5,15 +5,17 @@
 \usepackage[italian]{babel}
 \usepackage{amsmath}
 \usepackage{graphicx}
+\usepackage[pass]{geometry} % pass: i margini del testo restano quelli di default
 
 % figura: se l'immagine non c'e' ancora mostra un riquadro con il nome del file
-\newcommand{\screenshot}[2]{%
-  \begin{figure}[ht]
+% argomento opzionale: larghezza (default: tutta la riga)
+\newcommand{\screenshot}[3][\textwidth]{%
+  \begin{figure}[!htbp]
     \centering
-    \IfFileExists{#1}%
-      {\includegraphics[width=0.8\textwidth]{#1}}%
-      {\fbox{\parbox[c][4cm][c]{0.7\textwidth}{\centering\texttt{#1}}}}
-    \caption{#2}
+    \IfFileExists{#2}%
+      {\includegraphics[width=#1,height=0.92\textheight,keepaspectratio]{#2}}%
+      {\fbox{\parbox[c][4cm][c]{0.7\textwidth}{\centering\texttt{#2}}}}
+    \caption{#3}
   \end{figure}}
 
 \title{Progetto Computer Graphics \#2\\\large Relazione tecnica}
@@ -265,12 +267,13 @@ Lo skybox (\texttt{rendering/Skybox.h}) \`e il cielo che circonda la scena. \`E 
         collisioni.
 \end{itemize}
 
-\newpage
+% pagine delle immagini: margini ridotti per avere figure piu' grandi
+\newgeometry{margin=2cm,includefoot}
 \section{Immagini}
 \screenshot{img/overview.png}{Vista della foresta con skybox e luna.}
 \screenshot{img/table.png}{Tavolo composto nel capanno, con la sfera lucida.}
 \screenshot{img/shading.png}{Confronto Flat, Gouraud e Phong.}
 \screenshot{img/specular.png}{Confronto Phong e Blinn--Phong sulla sfera.}
-\screenshot{img/gui.png}{Pannello con le luci (slider X, Y, Z) e i modelli di shading.}
+\screenshot[0.7\textwidth]{img/gui.png}{Pannello con le luci (slider X, Y, Z) e i modelli di shading.}
 
 \end{document}

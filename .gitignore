@@ -380,5 +380,5 @@ imgui.ini
 # !
 # ! SUBMISSION
 # !
-report/*
+report/*.tex
 !report/main.pdf
