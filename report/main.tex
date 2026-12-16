@@ -54,8 +54,7 @@ Le primitive procedurali (cubo, sfera, cilindro, cono, \dots) sono create una vo
 giocatore, un albero di prova, capanno, tavolo, staccionate e foresta. Ogni elemento
 \`e una \texttt{Entity}; alberi, tavolo e staccionate derivano da \texttt{StaticProp},
 che implementa l'interfaccia \texttt{Collidable}, mentre il capanno registra pi\`u
-\texttt{BoxCollidable} separati, uno per ogni parte visibile del modello OBJ (al massimo
-cinque). Il terreno (\texttt{world/Terrain.cpp}) \`e una
+\texttt{BoxCollidable} separati, uno per ogni parte visibile del modello OBJ. Il terreno (\texttt{world/Terrain.cpp}) \`e una
 griglia di $51\times51$ vertici su $150\times150$ unit\`a, con altezze generate
 proceduralmente, in modo da avere colline dolci e irregolari.
 
@@ -116,12 +115,13 @@ Gli ostacoli usano \emph{axis-aligned bounding box} (\texttt{physics/Colliders.h
 della geometria con la matrice di mondo e ne prende minimo e massimo. Il giocatore
 \`e un \emph{cilindro verticale} di raggio 0.35 e altezza 1.8.
 \begin{itemize}
-  \item capanno: un box per ogni parte visibile del modello OBJ (al massimo cinque,
-        \texttt{Shed::WallPieces}), saltando le parti piatte pi\`u basse di 0.3 (il
-        pavimento), cos\`i la porta resta libera (\texttt{Shed::updateColliders}).
-        Il numero di box dipende da come \`e diviso il modello. Anche il tetto ha il suo
-        box, ma non blocca il giocatore perch\'e il suo intervallo in $y$ non si
-        sovrappone al cilindro;
+  \item capanno: un box per ogni parte visibile del modello OBJ (pareti, architrave,
+        frontoni e tetto; al massimo \texttt{Shed::WallPieces}), saltando le parti piatte
+        pi\`u basse di 0.3 (il pavimento) e la cornice della porta, il cui box
+        coprirebbe tutta l'apertura: cos\`i la porta resta libera
+        (\texttt{Shed::updateColliders}). Camminando il tetto non blocca il giocatore,
+        perch\'e il suo intervallo in $y$ (da 2.64 in su) \`e sopra la testa; saltando
+        dentro il capanno, invece, la testa lo urta (vedi sotto);
   \item alberi: solo il tronco (\texttt{Tree::updateCollider});
   \item tavolo e staccionate: un box che unisce tutte le parti
         (\texttt{StaticProp::updateCollider}).
@@ -139,6 +139,13 @@ poi quello in $z$: se il cilindro intersecherebbe un ostacolo, quell'asse viene
 annullato. Annullando un solo asse il giocatore scivola lungo le pareti; negli angoli
 si annullano entrambi e si ferma. Il cilindro mantiene sempre una distanza minima pari
 al raggio dalle superfici.
+
+\paragraph{Movimento verticale.}
+Salto e caduta sono controllati con gli stessi box: prima dello spostamento orizzontale,
+\texttt{Player::resolveContacts} prova la nuova altezza; se il cilindro interseca un
+ostacolo, il giocatore torna all'altezza precedente e la velocit\`a verticale si azzera.
+Se stava scendendo si ferma sopra l'ostacolo (per esempio sul tavolo), se stava salendo
+batte la testa (per esempio contro il tetto del capanno).
 
 \section{Illuminazione e materiali}
 \paragraph{Sorgenti luminose.}
