@@ -7,8 +7,7 @@
 Tree::Tree(TreeType type) : StaticProp("Tree"), type_(type) {}
 
 void Tree::spawn(Scene& scene, const GeometryLibrary& geometries) {
-    this->sceneObject_ = EnvironmentBuilder::createTree(scene, geometries.cylinder,
-        geometries.sphere, geometries.cone);
+    this->sceneObject_ = EnvironmentBuilder::createTree(scene);
 
     std::size_t trunkPart;
 

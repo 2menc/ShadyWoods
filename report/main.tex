@@ -25,11 +25,13 @@
 \maketitle
 
 \section{Introduzione}
-E' ambientato in una foresta notturna esplorabile in prima persona, scritta in C++ con
+Il progetto \`e ambientato in una foresta notturna esplorabile in prima persona, scritta in C++ con
 OpenGL 3.3 core, GLFW, GLAD, GLM, Assimp, stb\_image e Dear ImGui.
-La scena contiene un terreno collidibile. La generazione degli alberi e le altezze del terreno sono
-regolate da rumore generato proceduralmente.\\
-Un capanno, le staccionate del bordo e un tavolo dentro il capanno sono modelli OBJ.
+La scena contiene un terreno collidibile. La posizione degli alberi e le altezze del terreno sono
+generate proceduralmente con un rumore pseudo-casuale.\\
+Il capanno (\texttt{models/shed.obj}) e le staccionate del bordo (\texttt{models/fence.obj}) sono
+modelli OBJ. Il tavolo dentro il capanno non \`e un OBJ: \`e costruito nel codice con
+primitive (cubi e una sfera).
 
 \section{Architettura della scena e trasformazioni}
 \paragraph{Geometria, oggetti e istanze.}
@@ -51,10 +53,10 @@ Le primitive procedurali (cubo, sfera, cilindro, cono, \dots) sono create una vo
 \texttt{World::build} (\texttt{world/World.cpp}) crea nell'ordine: luna, terreno,
 giocatore, un albero di prova, capanno, tavolo, staccionate e foresta. Ogni elemento
 \`e una \texttt{Entity}; alberi, tavolo e staccionate derivano da \texttt{StaticProp},
-che implementa l'interfaccia \texttt{Collidable}, mentre il capanno registra cinque
-\texttt{BoxCollidable} separati, uno per pezzo di parete. Il terreno (\texttt{world/Terrain.cpp}) \`e una
-griglia $51\times51$ su $150\times150$ unit\`a, con altezze
-$h$.
+che implementa l'interfaccia \texttt{Collidable}, mentre il capanno registra pi\`u
+\texttt{BoxCollidable} separati, uno per ogni parte visibile del modello OBJ. Il terreno (\texttt{world/Terrain.cpp}) \`e una
+griglia di $51\times51$ vertici su $150\times150$ unit\`a, con altezze generate
+proceduralmente, in modo da avere colline dolci e irregolari.
 
 \section{Oggetto composto e modelli OBJ}
 \paragraph{Tavolo.}
@@ -75,7 +77,7 @@ Ball & sfera & $(0.3,\ 1.05,\ 0.1)$ & $0.15$ & 1.0 / 96 \\
 Anche gli alberi (\texttt{world/Tree.cpp}) sono oggetti composti: tronco e chioma (sfera, coni o rami).
 
 \paragraph{Niente geometrie duplicate.}
-Gli'OBJ (inclusi quelli della staccionata) \`vengono caricati solo per il primo segmento; gli altri
+Gli OBJ della staccionata vengono caricati solo per il primo segmento; gli altri
 (\texttt{Fence::spawn}) usano \texttt{Scene::duplicateObject}, che copia l'oggetto
 mantenendo gli stessi indici di geometria. In questo modo i circa 212 segmenti usano
 le stesse 4 mesh invece di crearne circa 850.
@@ -113,8 +115,13 @@ Gli ostacoli usano \emph{axis-aligned bounding box} (\texttt{physics/Colliders.h
 della geometria con la matrice di mondo e ne prende minimo e massimo. Il giocatore
 \`e un \emph{cilindro verticale} di raggio 0.35 e altezza 1.8.
 \begin{itemize}
-  \item capanno: un box per ogni pezzo di parete, saltando le parti piatte (il
-        pavimento), cos\`i la porta resta libera (\texttt{Shed::updateColliders});
+  \item capanno: un box per ogni parte visibile del modello OBJ (pareti, architrave,
+        frontoni e tetto; al massimo \texttt{Shed::WallPieces}), saltando le parti piatte
+        pi\`u basse di 0.3 (il pavimento) e la cornice della porta, il cui box
+        coprirebbe tutta l'apertura: cos\`i la porta resta libera
+        (\texttt{Shed::updateColliders}). Camminando il tetto non blocca il giocatore,
+        perch\'e il suo intervallo in $y$ (da 2.64 in su) \`e sopra la testa; saltando
+        dentro il capanno, invece, la testa lo urta (vedi sotto);
   \item alberi: solo il tronco (\texttt{Tree::updateCollider});
   \item tavolo e staccionate: un box che unisce tutte le parti
         (\texttt{StaticProp::updateCollider}).
@@ -133,6 +140,13 @@ annullato. Annullando un solo asse il giocatore scivola lungo le pareti; negli a
 si annullano entrambi e si ferma. Il cilindro mantiene sempre una distanza minima pari
 al raggio dalle superfici.
 
+\paragraph{Movimento verticale.}
+Salto e caduta sono controllati con gli stessi box: prima dello spostamento orizzontale,
+\texttt{Player::resolveContacts} prova la nuova altezza; se il cilindro interseca un
+ostacolo, il giocatore torna all'altezza precedente e la velocit\`a verticale si azzera.
+Se stava scendendo si ferma sopra l'ostacolo (per esempio sul tavolo), se stava salendo
+batte la testa (per esempio contro il tetto del capanno).
+
 \section{Illuminazione e materiali}
 \paragraph{Sorgenti luminose.}
 \texttt{LightingSystem} (\texttt{rendering/LightingSystem.cpp}) contiene le luci e le
@@ -140,11 +154,8 @@ invia allo shader ogni frame come array \texttt{uLights[]}. Sono presenti due so
 \begin{itemize}
   \item \textbf{luna}: luce direzionale (intensit\`a 0.2); la direzione si
         modifica dalla GUI e il disco visibile la segue;
-  \item \textbf{lanterna}: luce puntiforme (intensit\`a 1.5) con attenuazione
-        \[
-        a = \frac{1}{k_c + k_l\,d + k_q\,d^2},\qquad k_c=1,\ k_l=0.22,\ k_q=0.20.
-        \]
-        Di default segue la telecamera; togliendo ``Follow camera'' compaiono
+  \item \textbf{lanterna}: luce puntiforme (intensit\`a 1.5) che si indebolisce
+        con la distanza (attenuazione). Di default segue la telecamera; togliendo ``Follow camera'' compaiono
         tre slider distinti \textbf{X}, \textbf{Y}, \textbf{Z} (\texttt{GuiLayer::draw})
         che spostano la luce nel mondo. Ogni luce si pu\`o anche spegnere.
 \end{itemize}
@@ -204,8 +215,37 @@ Sono texturizzate pareti, pavimento e tetto del capanno e la luna. Le UV di
 (tiling); il fattore di tiling si pu\`o cambiare anche dalla GUI.
 
 \paragraph{Skybox.}
-\texttt{Skybox} (\texttt{rendering/Skybox.h}) carica sei immagini nelle facce
-$+X,-X,+Y,-Y,+Z,-Z$ di una \texttt{GL\_TEXTURE\_CUBE\_MAP}.
+Lo skybox (\texttt{rendering/Skybox.h}) \`e il cielo che circonda la scena. \`E un cubo di
+36 vertici (12 triangoli) centrato nell'origine, con solo le coordinate $x,y,z$.
+\begin{itemize}
+  \item \textbf{Texture}: sei immagini PNG della cartella \texttt{textures/skybox}
+        (\texttt{right}, \texttt{left}, \texttt{top}, \texttt{bottom}, \texttt{front},
+        \texttt{back}) sono caricate nelle facce $+X,-X,+Y,-Y,+Z,-Z$ di una
+        \texttt{GL\_TEXTURE\_CUBE\_MAP}. Le immagini sono lette \emph{senza}
+        capovolgimento verticale (a differenza delle texture 2D). Il filtro \`e
+        \texttt{GL\_LINEAR} e il wrap \texttt{GL\_CLAMP\_TO\_EDGE}, per evitare linee
+        visibili agli spigoli fra le facce. Se un'immagine manca, la faccia diventa un
+        pixel $1\times1$ di colore fisso, cos\`i la cubemap resta completa.
+  \item \textbf{Coordinate}: non servono UV. Nel vertex shader (\texttt{skybox.vert}) la
+        posizione del vertice \`e passata al fragment shader come \emph{direzione}
+        3D; il fragment shader (\texttt{skybox.frag}) la usa per campionare un
+        \texttt{samplerCube}, che sceglie faccia e punto guardando in quella direzione.
+        Il colore letto \`e poi moltiplicato per un colore \texttt{uTint} (blu scuro) che
+        rende il cielo notturno.
+  \item \textbf{Il cielo non si muove con il giocatore}: la matrice di vista viene ridotta
+        alla sola rotazione, \texttt{mat4(mat3(view))}. Senza la traslazione il cubo
+        resta sempre attorno alla telecamera e il cielo sembra infinitamente lontano.
+  \item \textbf{Sempre dietro a tutto}: il vertex shader scrive
+        \texttt{gl\_Position = clip.xyww}. Dopo la divisione per $w$ la profondit\`a
+        diventa $z_{ndc} = w/w = 1$, il valore massimo, quindi ogni oggetto della scena
+        \`e pi\`u vicino del cielo.
+  \item \textbf{Stato OpenGL}: lo skybox \`e disegnato per primo in
+        \texttt{Renderer::draw}, con \texttt{glDepthFunc(GL\_LEQUAL)} (con il test
+        normale \texttt{GL\_LESS} la profondit\`a 1.0 non passerebbe) e
+        \texttt{glDepthMask(GL\_FALSE)}, cos\`i non scrive nel depth buffer. Prima di
+        disegnare salva lo stato OpenGL precedente (funzione di profondit\`a, programma,
+        VAO, texture e altro) e alla fine lo ripristina.
+\end{itemize}
 
 \section{Interfaccia e robustezza}
 \begin{itemize}

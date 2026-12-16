@@ -38,7 +38,6 @@ void World::build(Scene& scene, const GeometryLibrary& geometries) {
     /* places the shed */
     const float shedRadius = 4.0f;   // half the side of the shed model, in metres
     const glm::vec3 shedSpot = terrain_.findFlatSpot(shedRadius, 5.0f);
-    std::cout << "LOG: shed at " << shedSpot.x << ", " << shedSpot.y << ", " << shedSpot.z << '\n';
 
     auto shed = std::make_unique<Shed>();
     shed->place(shedSpot);

@@ -327,6 +327,8 @@ void GuiLayer::draw(Renderer& renderer, InputController& input, Moon& moon,
                 Light& light = lighting.light(i);
                 ImGui::PushID(static_cast<int>(i));
                 ImGui::Checkbox(light.name.c_str(), &light.enabled);
+                // Intensity is uploaded to the shader every frame, so the change is immediate.
+                ImGui::SliderFloat("Intensity", &light.intensity, 0.0f, 3.0f, "%.2f");
                 // the moon is directional: it has no position, only the direction above
                 if (light.type == LightType::Point) {
                     ImGui::Checkbox("Follow camera", &light.followsCamera);

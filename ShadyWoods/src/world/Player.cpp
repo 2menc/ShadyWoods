@@ -53,6 +53,17 @@ void Player::jump(float gravityMagnitude) {
 void Player::resolveContacts(const Terrain& terrain, CollisionWorld& world) {
     onGround_ = false;
 
+    // Vertical move (jump / fall) against the obstacles, e.g. the shed roof:
+    // if the new height intersects a box, go back to the previous height.
+    const CylinderCollider vertical(
+        glm::vec3(previousPosition_.x, position_.y, previousPosition_.z),
+        settings.radius, settings.height);
+    if (world.collides(vertical, this)) {
+        if (velocity_.y < 0.0f) onGround_ = true;   // landed on top of an obstacle
+        position_.y = previousPosition_.y;
+        velocity_.y = 0.0f;
+    }
+
     glm::vec3 delta = position_ - previousPosition_;
     delta.y = 0.0f;
     const CylinderCollider start(
