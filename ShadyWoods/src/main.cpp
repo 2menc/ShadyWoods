@@ -3,11 +3,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/constants.hpp>
 #include <algorithm>
-#include <array>
-#include <cmath>
 #include <iostream>
-#include <limits>
-#include "mesh/ShapeGenerator.h"
 #include "scene/Scene.h"
 #include "rendering/Shader.h"
 #include "scene/Camera.h"
@@ -16,35 +12,12 @@
 #include "rendering/TextureLibrary.h"
 #include "input/Picker.h"
 #include "ui/ViewportManager.h"
-#include "world/EnvironmentBuilder.h"
 #include <imgui.h>
-#include "mesh/ObjLoader.h"
 #include "mesh/GeometryLibrary.h"
 #include "input/InputController.h"
 #include "world/World.h"
 #include "input/PlayerController.h"
 #include "rendering/LightingSystem.h"
-
-void setMaterial(    Scene& scene, std::size_t index, const glm::vec3& diffuse, float shine)
-{
-    // Fetch the instance from the scene.
-    Instance& obj = scene.instance(index);
-
-    // Diffuse color of the material.
-    obj.material.diffuseColor = diffuse;
-
-    // Color of the specular reflection.
-    obj.material.specularColor = glm::vec3(0.65f);
-
-    // Exponent of the specular reflection.
-    obj.material.shininess = shine;
-
-    // Enable lighting.
-    obj.material.lighting = true;
-
-    // Shading mode: 2 = Phong.
-    obj.material.shadingMode = 2;
-}
 
 int main() {
     // 1. Window and OpenGL context initialization.
@@ -129,8 +102,6 @@ int main() {
         double fpsTimer = glfwGetTime();
 
         double lastTime = fpsTimer;
-
-        srand(time(NULL));  // for props 
 
         // 5. RENDER LOOP.
         bool wasFreeCamera = false;   // fly mode state in the previous frame
