@@ -16,5 +16,6 @@
 *.lib  binary
 *.exe  binary
 
-**/glad.c linguist-vendored
-**/glad.h linguist-vendored
+*glad* linguist-vendored
+**/glad/** linguist-vendored
+**/KHR/** linguist-vendored
